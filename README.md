@@ -56,3 +56,15 @@ uv run --locked --no-editable mypy
 - 复现分支为 [reproduction](https://github.com/kkkzzz524/DNA-PPG/tree/reproduction)，main 保留上游源码。下列实验均在项目根目录运行，PowerShell 先执行 `$env:PYTHONPATH="src"` 使用当前提交。
 - `.venv/Scripts/python -m scripts.phys_variants stable all` 依次核验、训练和评价。仅全零行用 FP64 重算距离并排除对角线后做 softmax。保留官方缺失值规则。
 - 实测 805,120 行中 57,200 个全零行全部恢复，其余 747,920 行逐元素一致，仍有 912 行质量不超过 0.999。41 项测试通过。
+
+[5B-B 图表](docs/results/stable/effects.png) · [配对区间](docs/results/stable/contrasts.csv) · [指标](docs/results/stable/summary.csv) · [表征](docs/results/stable/geometry.csv)
+
+三组各 6,290 步，PPG-BP 219 人，三轮嵌套验证。下表为平均绝对误差，血压单位 mmHg，心率单位 bpm。
+
+|模型|有效秩|收缩压|舒张压|心率|
+|---|---:|---:|---:|---:|
+|S3|2.37|16.95|8.90|4.69|
+|S4|13.73|15.64|8.67|4.58|
+|Full|12.12|14.94|8.84|4.48|
+
+Full 收缩压相对原版下降 0.22，配对 95% 区间为 [−0.84, 0.40]。九项区间均含零，单预训练种子不足以证明稳定收益。
