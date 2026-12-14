@@ -57,3 +57,21 @@ def test_nested(tmp_path, monkeypatch):
     assert contrasts(result).delta.abs().max() == 0
     folds = pd.read_csv(tmp_path / "folds.csv")
     assert folds.groupby(["seed", "fold", "group"]).inner.nunique().max() == 1
+
+
+def test_fixed_holdout(tmp_path):
+    import numpy as np
+    import pytest
+
+    from scripts.train_teacher import split
+
+    path = tmp_path / "expanded.npz"
+    for held in [[2, 3], [], [8], [1, 1], [1, 2, 3, 4]]:
+        np.savez(path, x=np.zeros(5), ids=[1, 2, 2, 3, 4], held_ids=held)
+        if held == [2, 3]:
+            _, train, val = split(path)
+            assert train.tolist() == [0, 4]
+            assert val.tolist() == [1, 2, 3]
+        else:
+            with pytest.raises(ValueError):
+                split(path)

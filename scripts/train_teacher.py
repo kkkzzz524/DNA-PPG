@@ -35,6 +35,14 @@ def split(path):
         if len(unique) < 4:
             raise ValueError("Need at least four subjects")
         held = np.random.default_rng(42).permutation(unique)[: max(1, len(unique) // 5)]
+        if "held_ids" in d:
+            held = d["held_ids"]
+            if (
+                not 0 < len(held) < len(unique)
+                or not np.isin(held, unique).all()
+                or len(np.unique(held)) != len(held)
+            ):
+                raise ValueError("Invalid fixed holdout")
         mask = np.isin(ids, held)
         return torch.from_numpy(d["x"]), np.flatnonzero(~mask), np.flatnonzero(mask)
 

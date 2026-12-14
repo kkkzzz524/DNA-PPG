@@ -60,7 +60,7 @@ def process(row):
         return None
 
 
-def main():
+def main(*, expand=False):
     BASE.mkdir(exist_ok=True, parents=True)
     tracks = pd.read_csv(RAW / "vital_tracks.csv")
     table = (
@@ -76,11 +76,20 @@ def main():
         .join(table, on="caseid", how="inner")
         .drop_duplicates("subjectid")
         .sample(frac=1, random_state=42)
-        .head(140)
+        .head(320 if expand else 140)
     )
-    chosen.to_csv(BASE / "manifest.csv", index=False)
+    folder = Path("data/5c") if expand else BASE
+    folder.mkdir(exist_ok=True)
     paths = []
     total = 0
+    target = 200000 if expand else 100000
+    if expand:
+        with np.load(DATA) as original:
+            ids = original["ids"]
+        chosen = chosen[~chosen.subjectid.isin(ids)]
+        total = len(ids)
+        paths.append(DATA)
+    chosen.to_csv(folder / "manifest.csv", index=False)
     with ThreadPoolExecutor(5) as pool:
         for i in range(0, len(chosen), 5):
             for path in pool.map(process, chosen.iloc[i : i + 5].to_dict("records")):
@@ -88,12 +97,12 @@ def main():
                     with np.load(path) as d:
                         total += len(d["ids"])
                     paths.append(path)
-                if total >= 100000:
+                if total >= target:
                     break
             print(len(paths), total, flush=True)
-            if total >= 100000:
+            if total >= target:
                 break
-    if total < 99000:
+    if total < target - 1000:
         raise ValueError("Insufficient usable cases")
     result = {}
     for k in ("ids", "start", "x", "y"):
@@ -103,8 +112,18 @@ def main():
                 chunks.append(data[k])
         result[k] = np.concatenate(chunks)
     print(result["x"].shape, np.isfinite(result["y"]).sum(0))
-    np.savez(DATA, **result)
+    if expand:
+        result["held_ids"] = np.random.default_rng(42).permutation(np.unique(ids))[
+            : len(np.unique(ids)) // 5
+        ]
+    tmp = folder / "vital.tmp.npz"
+    np.savez(tmp, **result)
+    tmp.replace(folder / "vital.npz")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--expand", action="store_true")
+    main(expand=parser.parse_args().expand)

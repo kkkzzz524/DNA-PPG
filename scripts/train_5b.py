@@ -48,9 +48,11 @@ def view(raw, rng, probs=(0.30, 0.20, 0.30, 0.50)):
     return torch.from_numpy(x).to(DEVICE)
 
 
-def verified_teacher(data_hash):
-    meta = json.loads((OUT / "validation.json").read_text())
-    path = OUT / "teacher.pt"
+def verified_teacher(data_hash, out=None):
+    if out is None:
+        out = OUT
+    meta = json.loads((out / "validation.json").read_text())
+    path = out / "teacher.pt"
     if (
         not meta["passed"]
         or digest(path) != meta["sha256"]
@@ -61,8 +63,8 @@ def verified_teacher(data_hash):
 
 
 @torch.no_grad()
-def calibrate(x, tr, val, history, data_hash):
-    path = OUT / "best.pt"
+def calibrate(x, tr, val, history, data_hash, out=OUT):
+    path = out / "best.pt"
     net = load_teacher(path, DEVICE)
     original = validate(net, x, val, BATCH)
     for layer in net.modules():
@@ -75,7 +77,7 @@ def calibrate(x, tr, val, history, data_hash):
         a = x[order[i : i + BATCH]].to(DEVICE)
         net(a, torch.fft.fft(a).abs())
     loss, acc = validate(net, x, val, BATCH)
-    dest = OUT / "teacher.pt"
+    dest = out / "teacher.pt"
     save({"model": net.state_dict(), "source": digest(path), "data": data_hash}, dest)
     report = {
         "data": data_hash,
@@ -87,18 +89,18 @@ def calibrate(x, tr, val, history, data_hash):
         and acc > max(history[0]["recall"], 1 / BATCH),
     }
     print(report, flush=True)
-    (OUT / "validation.json").write_text(json.dumps(report, indent=2))
+    (out / "validation.json").write_text(json.dumps(report, indent=2))
 
 
-def run(stage, epochs, resume):
-    OUT.mkdir(exist_ok=True, parents=True)
+def run(stage, epochs, resume, *, data=DATA, out=OUT):
+    out.mkdir(exist_ok=True, parents=True)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
     torch.manual_seed(SEED)
     teacher_stage = stage == "tfc"
-    signature = digest(DATA)
-    x, tr, va = split(DATA)
-    with np.load(DATA) as d:
+    signature = digest(data)
+    x, tr, va = split(data)
+    with np.load(data) as d:
         ids = torch.from_numpy(d["ids"])
         y = torch.from_numpy(d["y"])
         pd.DataFrame(
@@ -107,14 +109,14 @@ def run(stage, epochs, resume):
                 "start": d["start"],
                 "validation": np.isin(np.arange(len(x)), va),
             }
-        ).to_csv(OUT / "manifest.csv", index=False)
+        ).to_csv(out / "manifest.csv", index=False)
     val = np.random.default_rng(71).permutation(va)[:2048]
     cfg = load_config(Path("configs/official.yaml"))
     if teacher_stage:
         model = TFC().to(DEVICE)
         n = len(tr) // BATCH
     else:
-        teacher = load_teacher(verified_teacher(signature), DEVICE)
+        teacher = load_teacher(verified_teacher(signature, out), DEVICE)
         torch.manual_seed(SEED)
         model = Student(cfg).to(DEVICE)
         sampler = PairSampler(ids[tr].tolist(), BATCH, SEED, official=True)
@@ -133,7 +135,7 @@ def run(stage, epochs, resume):
         "steps_per_epoch": n,
         "train": len(tr),
         "held": len(va),
-        "teacher": None if teacher_stage else digest(OUT / "teacher.pt"),
+        "teacher": None if teacher_stage else digest(out / "teacher.pt"),
         "epochs": epochs,
         "seed": SEED,
     }
@@ -141,7 +143,7 @@ def run(stage, epochs, resume):
     optimizer = torch.optim.Adam(
         model.parameters(), lr=0.0001 if teacher_stage else 0.001
     )
-    last = OUT / f"{stage}_last.pt"
+    last = out / f"{stage}_last.pt"
     history = []
     if resume:
         state = torch.load(last, map_location="cpu", weights_only=True)
@@ -205,7 +207,7 @@ def run(stage, epochs, resume):
             if epoch == 1 or row["val"] < min(h["val"] for h in history[1:]):
                 save(
                     {"model": model.state_dict(), "epoch": epoch, "meta": meta},
-                    OUT / "best.pt",
+                    out / "best.pt",
                 )
         print(row, flush=True)
         history.append(row)
@@ -218,11 +220,11 @@ def run(stage, epochs, resume):
             },
             last,
         )
-        (OUT / f"{stage}.json").write_text(json.dumps(history, indent=2))
+        (out / f"{stage}.json").write_text(json.dumps(history, indent=2))
     if teacher_stage:
-        calibrate(x, tr, val, history, signature)
+        calibrate(x, tr, val, history, signature, out)
     else:
-        save({"model": model.encoder.state_dict(), "meta": meta}, OUT / "encoder.pt")
+        save({"model": model.encoder.state_dict(), "meta": meta}, out / "encoder.pt")
 
 
 if __name__ == "__main__":

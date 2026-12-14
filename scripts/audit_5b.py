@@ -16,9 +16,9 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def data_quality():
-    m = pd.read_csv(OUT / "manifest.csv")
-    with np.load(DATA) as d:
+def data_quality(data=DATA, out=OUT):
+    m = pd.read_csv(out / "manifest.csv")
+    with np.load(data) as d:
         x = d["x"]
         require(
             x.shape == (len(m), 1, 1250) and np.isfinite(x).all(), "Invalid windows"
