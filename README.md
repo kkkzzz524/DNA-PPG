@@ -94,3 +94,22 @@ Full 收缩压相对原版下降 0.22，配对 95% 区间为 [−0.84, 0.40]。�
 ![5C 对照](docs/results/5c/comparison.png)
 
 同一批 2,048 段上有效秩 10.52 → 16.37，平均余弦 0.688 → 0.612。5C 收缩压、舒张压、心率 MAE 为 15.52、8.86、4.70，较 5B 分别变化 +0.35、−0.10、+0.38，三项配对区间均含零。扩容也增加了训练步数，单次实验无法分离两者贡献。
+
+### 第六阶段 · 腕带数据迁移
+
+按需下载 [WESAD（Schmidt 等，2018）](https://ubi29.informatik.uni-siegen.de/usi/data_wesad.html)、[PPG-DaLiA（Reiss 等）](https://ubi29.informatik.uni-siegen.de/usi/data_ppgdalia.html) 和 [ECSMP（Gao 等，版本 2）](https://data.mendeley.com/datasets/vn5nknh3mn/2)。仅供获准的科研用途，引用时保留数据来源。只提交代码及汇总。依赖 reference.json 指定版本的上游标签文件和各阶段已训练的权重。仅从上述发布方获取数据，勿加载未知来源的 pickle。
+
+```powershell
+$env:PYTHONPATH="src"
+foreach ($name in "wesad","ecsmp","dalia") {
+    .venv/Scripts/python -m scripts.fetch_wrist $name
+    if ($LASTEXITCODE -ne 0) { throw "Download failed" }
+    .venv/Scripts/python -m scripts.wrist_eval $name
+    if ($LASTEXITCODE -ne 0) { throw "Evaluation failed" }
+}
+```
+
+ZIP 按需分块，核验成员大小与 CRC。64 Hz 腕带信号标准化、0.5–12 Hz 滤波、重采样至 125 Hz。按受试者三轮五折划分，种子 42–44。分类使用训练折阈值与标准化、固定 C=1 的逻辑回归，逐轮合并折外概率计算 AUROC。回归使用内层四折选择 Ridge 系数。该协议与论文留出划分有差异。48 项测试通过。
+
+- [WESAD](docs/results/stage6/wesad.csv) 共 15 人 657 窗，按人和情绪时段聚合为 75 条，再按训练折 30%/70% 分位数取两任务均保留的记录。三轮分别保留 68、64、64 条。5C 效价和唤醒度 AUROC 为 0.511 和 0.401，官方权重为 0.607 和 0.487。随机模型唤醒度达 0.630，应谨慎解读小样本结果。
+- [SDB](https://doi.org/10.6084/m9.figshare.1209662) 访问返回 403，[VitalVideos](https://vitalvideos.org/) 暂无授权数据，两者均未计入。
