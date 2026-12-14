@@ -118,3 +118,18 @@ ZIP 按需分块，核验成员大小与 CRC。64 Hz 腕带信号标准化、0.5
 - 运行 `.venv/Scripts/python -m scripts.plot_wrist` 绘制各轮均值与样本标准差。
 
 ![腕带迁移表现](docs/results/stage6/wrist.png)
+
+### 2026-12-14 · 暂停记录
+
+5B-B、5B-C、5C VitalDB 子集及 PPG-BP、WESAD、ECSMP 评价已完成。按要求停止全部本次实验与下载进程，不自动续跑。MESA、VitalVideos 尚无授权副本，SDB 下载返回 403。
+
+PPG-DaLiA 本地缓存 671 块（1,396,964,607 字节），15 人中 12 人已完成 ZIP 成员 CRC 校验，S7、S8、S9 尚未完成。未运行完整 DaLiA 评价。恢复时保留 data/raw/stage6/dalia/chunks，在项目根目录依次执行以下命令，下载成功后再评价。图表生成后更新汇总与本文件，提交至 reproduction 分支。
+
+```powershell
+$env:PYTHONPATH="src"
+.venv/Scripts/python -m scripts.fetch_wrist dalia
+if ($LASTEXITCODE -ne 0) { throw "Download incomplete" }
+.venv/Scripts/python -m scripts.wrist_eval dalia
+if ($LASTEXITCODE -ne 0) { throw "Evaluation incomplete" }
+.venv/Scripts/python -m scripts.plot_wrist
+```
