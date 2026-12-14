@@ -41,7 +41,18 @@ def choose(name, losses):
     return losses.morph if morph else losses.phys
 
 
-def fit(name, initial, cfg, data, cache, shared, *, dest=DEST, spo_scale=None):
+def fit(
+    name,
+    initial,
+    cfg,
+    data,
+    cache,
+    shared,
+    *,
+    dest=DEST,
+    mode="original",
+    spo_scale=None,
+):
     x, ids, y = data
     morph, soft, phys = GROUPS[name]
     student = Student(cfg).to(DEVICE)
@@ -95,6 +106,7 @@ def fit(name, initial, cfg, data, cache, shared, *, dest=DEST, spo_scale=None):
                 cfg,
                 step,
                 n * EPOCHS,
+                mode=mode,
                 spo_scale=spo_scale,
             )
             loss = choose(name, parts)
@@ -131,7 +143,7 @@ def fit(name, initial, cfg, data, cache, shared, *, dest=DEST, spo_scale=None):
             last,
         )
         (path / "history.json").write_text(json.dumps(records, indent=2))
-    if name == "Full" and spo_scale is None:
+    if name == "Full" and dest == DEST:
         old = torch.load(OUT / "encoder.pt", map_location="cpu", weights_only=True)
         delta = max(
             (old["model"][k] - v.cpu()).abs().max().item()
@@ -142,8 +154,10 @@ def fit(name, initial, cfg, data, cache, shared, *, dest=DEST, spo_scale=None):
     save({"model": student.encoder.state_dict(), "meta": meta}, path / "encoder.pt")
 
 
-def main(*, fallback=False):
+def main(*, fallback=False, mode="original"):
     dest = OUT / "spo_fallback" if fallback else DEST
+    if mode != "original":
+        dest = OUT / mode
     dest.mkdir(exist_ok=True)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
@@ -186,8 +200,21 @@ def main(*, fallback=False):
         scale = training_spo_scale(data[2])
         prior = {**prior, "spo_train_std": scale}
         print("Training SpO2 std", scale, flush=True)
+    if mode != "original":
+        names = ("Full", "S3", "S4")
+        prior = {**prior, "mode": mode}
     for name in names:
-        fit(name, initial, cfg, data, cache, prior, dest=dest, spo_scale=scale)
+        fit(
+            name,
+            initial,
+            cfg,
+            data,
+            cache,
+            prior,
+            dest=dest,
+            mode=mode,
+            spo_scale=scale,
+        )
 
 
 def training_spo_scale(labels):

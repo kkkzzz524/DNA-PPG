@@ -37,3 +37,15 @@ def test_positive_mad_unchanged():
     cfg = load_config(Path("configs/official.yaml"))
     y = labels([94, 96, 98, 99])
     assert torch.equal(phys_target(y, cfg), phys_target(y, cfg, spo_scale=2.0))
+
+
+@pytest.mark.parametrize("values", [[98, 98, 98, 94], [94, 96, 98, 99]])
+def test_stable_changes_only_zero_rows(values):
+    cfg = load_config(Path("configs/official.yaml"))
+    y = labels(values)
+    ref = phys_target(y, cfg)
+    stable = phys_target(y, cfg, mode="stable")
+    ok = ref.sum(1) > 0
+    assert torch.equal(stable[ok], ref[ok])
+    assert not stable.diag().any()
+    torch.testing.assert_close(stable.sum(1), torch.ones(4))

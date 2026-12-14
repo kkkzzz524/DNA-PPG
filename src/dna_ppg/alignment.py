@@ -58,7 +58,11 @@ def info_nce(z: Tensor, ids: Tensor, tau: float = 0.1) -> Tensor:
 
 @torch.no_grad()
 def phys_target(
-    y: Tensor, cfg: TrainingConfig, *, spo_scale: float | None = None
+    y: Tensor,
+    cfg: TrainingConfig,
+    *,
+    mode: str = "original",
+    spo_scale: float | None = None,
 ) -> Tensor:
     """[DBP, MBP, SBP, HR, SpO2]. NaN and -1 mark missing values."""
     if y.ndim != 2 or y.size(1) != 5 or len(y) < 2:
@@ -77,6 +81,10 @@ def phys_target(
     masked = x.masked_fill(~valid, torch.nan)
     centered = masked - median(masked)
     scale = median(centered.abs()) * (1.4826 if official else 1.0)
+    if mode not in ("original", "stable") or (
+        mode != "original" and (not official or spo_scale is not None)
+    ):
+        raise ValueError("Incompatible physiological mode")
     if spo_scale is not None:
         if not math.isfinite(spo_scale) or spo_scale <= 0:
             raise ValueError("Invalid SpO2 fallback scale")
@@ -101,7 +109,24 @@ def phys_target(
     if not official:
         return scores.softmax(1)
     w = scores.exp()
-    return w / (w.sum(1, keepdim=True) + 1e-12)
+    result = w / (w.sum(1, keepdim=True) + 1e-12)
+    if mode == "stable":
+        # Recompute only underflowed rows in FP64 before softmax.
+        rows = result.sum(1) == 0
+        precise = (centered.double() / scale.double().clamp_min(1e-6)).masked_fill(
+            ~valid, 0
+        )
+        dist = (
+            (precise[rows, None] - precise[None]).square()
+            + missing[rows, None]
+            + missing[None]
+        ).mean(-1)
+        logits = -dist / (2 * cfg.gamma**2 + 1e-12)
+        logits.masked_fill_(
+            torch.eye(len(y), device=y.device, dtype=torch.bool)[rows], -torch.inf
+        )
+        result[rows] = logits.softmax(1).to(result.dtype)
+    return result
 
 
 def weight(step: int, total: int, cfg: TrainingConfig) -> float:
@@ -130,6 +155,7 @@ def objective(
     step: int,
     total: int,
     *,
+    mode: str = "original",
     spo_scale: float | None = None,
 ) -> Losses:
     if len(y) != len(z) or len(ids) != len(z) or z.shape != phys_z.shape:
@@ -142,7 +168,7 @@ def objective(
     else:
         logits = log_prob(z, cfg.temperature_morph)
     morph = -(target * logits).sum(1).mean()
-    p = phys_target(y, cfg, spo_scale=spo_scale)
+    p = phys_target(y, cfg, mode=mode, spo_scale=spo_scale)
     keep = p.sum(1) > 0
     if not keep.any():
         raise ValueError("No physiological neighbors")

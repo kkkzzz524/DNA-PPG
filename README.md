@@ -50,3 +50,9 @@ uv run --locked --no-editable mypy
 每个实验阶段单独提交，记录方法、复跑入口和验证结果。数据、受试者级预测、模型权重、虚拟环境及上游仓库均保留在本地。文档中指向 outputs/ 的路径需要本地复跑生成。
 
 - 基线至 5B-A · [血氧尺度回退](docs/spo_fallback.md) 和 [阶段报告](docs/DNA-PPG-report.html)。已完成五组消融及三组血氧尺度回退实验，39 项测试通过。原版 Full 继续作为主基线。
+
+### 5B-B · 全零行稳定归一化
+
+- 复现分支为 [reproduction](https://github.com/kkkzzz524/DNA-PPG/tree/reproduction)，main 保留上游源码。下列实验均在项目根目录运行，PowerShell 先执行 `$env:PYTHONPATH="src"` 使用当前提交。
+- `.venv/Scripts/python -m scripts.phys_variants stable all` 依次核验、训练和评价。仅全零行用 FP64 重算距离并排除对角线后做 softmax。保留官方缺失值规则。
+- 实测 805,120 行中 57,200 个全零行全部恢复，其余 747,920 行逐元素一致，仍有 912 行质量不超过 0.999。41 项测试通过。

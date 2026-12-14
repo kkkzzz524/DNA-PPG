@@ -6,14 +6,14 @@ import pandas as pd
 from scripts.spo_fallback import DEST, RUN
 
 
-def main():
+def main(run=RUN, method="fallback", title="SpO2 scale fallback"):
     order = ["S3", "S4", "Full"]
     colors = ["#385777", "#007e70"]
     fig, axes = plt.subplots(2, 3, figsize=(12, 6.8), layout="constrained")
-    fig.suptitle("SpO2 scale fallback  /  VitalDB to PPG-BP", fontsize=17)
-    t = pd.read_csv(RUN / "targets.csv")
+    fig.suptitle(title + "  /  VitalDB to PPG-BP", fontsize=17)
+    t = pd.read_csv(run / "targets.csv")
     for folder, key, color in zip(
-        [DEST, RUN], ["original", "fallback"], colors, strict=True
+        [DEST, run], ["original", method], colors, strict=True
     ):
         z = t[t.method == key].groupby("epoch").zero.sum()
         axes[0, 0].plot(z.index, z, "o-", color=color, label=key)
@@ -26,13 +26,13 @@ def main():
             ax.margins(y=0.17)
     axes[0, 0].legend(loc="center right", frameon=False)
     axes[0, 0].set_xlabel("Epoch")
-    for ax, title in zip(
+    for ax, label in zip(
         axes[0],
         ["Zero rows per 80,512 anchors", "Effective rank", "Mean cosine"],
         strict=True,
     ):
-        ax.set_title(title)
-    effects = pd.read_csv(RUN / "contrasts.csv")
+        ax.set_title(label)
+    effects = pd.read_csv(run / "contrasts.csv")
     for ax, task in zip(axes[1], ["SBP", "DBP", "HR"], strict=True):
         d = effects[effects.target == task].set_index("new").loc[order]
         ax.axvline(0, color="#8897a0", ls="--")
@@ -47,11 +47,11 @@ def main():
         ax.set_yticks(range(3), order)
         ax.set_ylim(2.55, -0.55)
         ax.set_title(task + " MAE change (" + ("bpm" if task == "HR" else "mmHg") + ")")
-        ax.set_xlabel("Fallback minus original  /  95% CI")
+        ax.set_xlabel(method + " minus original  /  95% CI")
     for ax in axes.flat:
         ax.spines[["right", "top"]].set_visible(False)
     for ext in ["png", "svg"]:
-        fig.savefig(RUN / f"effects.{ext}", dpi=180)
+        fig.savefig(run / f"effects.{ext}", dpi=180)
     plt.close(fig)
 
 

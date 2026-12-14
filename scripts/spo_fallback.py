@@ -94,11 +94,11 @@ def audit():
     print(scale, frame.groupby("method")[["anchors", "zero", "low_mass"]].sum())
 
 
-def evaluate():
-    info = audit_training(RUN, NAMES)
+def evaluate(run=RUN):
+    info = audit_training(run, NAMES)
     old = json.loads((DEST / "runs.json").read_text())
     logs = pd.read_csv(DEST / "training.csv")
-    new = pd.read_csv(RUN / "training.csv")
+    new = pd.read_csv(run / "training.csv")
     for name in NAMES:
         for key in ("data", "init", "teacher", "steps", "seed", "batch", "epochs"):
             if old[name][key] != info[name][key]:
@@ -111,11 +111,11 @@ def evaluate():
     df, signals, lengths = prepare()
     groups = groups_for(*dict(variants(signals, lengths)).values())
     with threadpool_limits(limits=1):
-        features = extract(info, signals, RUN)
-        np.savez_compressed(RUN / "features.npz", ids=df.id.to_numpy(), **features)
-        p = probe(df, groups, features, output=RUN)
+        features = extract(info, signals, run)
+        np.savez_compressed(run / "features.npz", ids=df.id.to_numpy(), **features)
+        p = probe(df, groups, features, output=run)
     pd.testing.assert_frame_equal(
-        pd.read_csv(RUN / "folds.csv"), pd.read_csv(DEST / "folds.csv")
+        pd.read_csv(run / "folds.csv"), pd.read_csv(DEST / "folds.csv")
     )
     ref = pd.read_csv(DEST / "predictions.csv")
     ref = ref[ref.model.isin(NAMES)].copy()
@@ -132,11 +132,11 @@ def evaluate():
         ref.set_index(keys).truth.sort_index(),
         check_dtype=False,
     )
-    p.to_csv(RUN / "predictions.csv", index=False)
-    print(summarize(p, RUN).round(4))
+    p.to_csv(run / "predictions.csv", index=False)
+    print(summarize(p, run).round(4))
     ref.model += " original"
     effects = paired(pd.concat([p, ref]), [(n, n + " original") for n in NAMES])
-    effects.to_csv(RUN / "contrasts.csv", index=False)
+    effects.to_csv(run / "contrasts.csv", index=False)
     print(effects.round(4).to_string(index=False))
 
 
