@@ -113,3 +113,8 @@ ZIP 按需分块，核验成员大小与 CRC。64 Hz 腕带信号标准化、0.5
 
 - [WESAD](docs/results/stage6/wesad.csv) 共 15 人 657 窗，按人和情绪时段聚合为 75 条，再按训练折 30%/70% 分位数取两任务均保留的记录。三轮分别保留 68、64、64 条。5C 效价和唤醒度 AUROC 为 0.511 和 0.401，官方权重为 0.607 和 0.487。随机模型唤醒度达 0.630，应谨慎解读小样本结果。
 - [SDB](https://doi.org/10.6084/m9.figshare.1209662) 访问返回 403，[VitalVideos](https://vitalvideos.org/) 暂无授权数据，两者均未计入。
+
+- [ECSMP](docs/results/stage6/ecsmp.csv) 的 E4 目录实际含 67 人。1 人缺少 TMD 标签，1 人首尾各去 10 分钟后不足一小时，最终使用 65 人 827 段。按人平均特征，使用外层训练集中位数二分 TMD。5C AUROC 0.366 ± 0.045，5B 为 0.390 ± 0.051，官方权重为 0.526 ± 0.017。样本数与论文表中人数不同，保留原预测方向，未依据测试结果翻转标签。
+- 运行 `.venv/Scripts/python -m scripts.plot_wrist` 绘制各轮均值与样本标准差。
+
+![腕带迁移表现](docs/results/stage6/wrist.png)
