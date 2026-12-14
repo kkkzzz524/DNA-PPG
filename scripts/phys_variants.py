@@ -16,7 +16,7 @@ from scripts.spo_fallback import evaluate
 from scripts.train_5b import BATCH, DATA, DEVICE, OUT, SEED
 from scripts.train_teacher import split
 
-TITLES = {"stable": "Zero-row repair"}
+TITLES = {"stable": "Zero-row repair", "adaptive": "Adaptive physiology"}
 
 
 @torch.no_grad()

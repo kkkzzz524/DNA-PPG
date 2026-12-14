@@ -49,3 +49,20 @@ def test_stable_changes_only_zero_rows(values):
     assert torch.equal(stable[ok], ref[ok])
     assert not stable.diag().any()
     torch.testing.assert_close(stable.sum(1), torch.ones(4))
+
+
+def test_adaptive_no_reliable_signal_is_uniform():
+    cfg = load_config(Path("configs/official.yaml"))
+    y = labels([98, 98, 98, 94])
+    expected = (1 - torch.eye(4)) / 3
+    torch.testing.assert_close(phys_target(y, cfg, mode="adaptive"), expected)
+
+
+def test_adaptive_ignores_degenerate_dimension():
+    cfg = load_config(Path("configs/official.yaml"))
+    y = labels([98, 98, 98, 94])
+    y[:, 3] = torch.tensor([60, 65, 70, 90])
+    w = phys_target(y, cfg, mode="adaptive")
+    assert w[0, 1] > w[0, 3]
+    y[:, 4] = torch.nan
+    torch.testing.assert_close(w, phys_target(y, cfg, mode="adaptive"))

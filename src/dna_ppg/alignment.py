@@ -81,7 +81,7 @@ def phys_target(
     masked = x.masked_fill(~valid, torch.nan)
     centered = masked - median(masked)
     scale = median(centered.abs()) * (1.4826 if official else 1.0)
-    if mode not in ("original", "stable") or (
+    if mode not in ("original", "stable", "adaptive") or (
         mode != "original" and (not official or spo_scale is not None)
     ):
         raise ValueError("Incompatible physiological mode")
@@ -92,6 +92,20 @@ def phys_target(
     z = (centered / scale.clamp_min(1e-6)).masked_fill(~valid, 0)
     # Missing dimensions have mean zero and unit variance.
     missing = (~valid).to(z.dtype)
+    if mode == "adaptive":
+        # Downweight dimensions whose robust spread is small compared to RMS spread.
+        variance = (masked - masked.nanmean(0)).square().nanmean(0)
+        reliability = (
+            (scale.square() / variance.clamp_min(1e-12)).nan_to_num(0.0).clamp(0, 1)
+        )
+        weights = reliability / reliability.sum().clamp_min(1e-12)
+        cost = (z[:, None] - z[None]).square() + missing[:, None] + missing[None]
+        weighted = (cost * weights).sum(-1)
+        return (
+            (-weighted / (2 * cfg.gamma**2 + 1e-12))
+            .fill_diagonal_(-torch.inf)
+            .softmax(1)
+        )
     distance = (
         (z[:, None] - z[None, :]).square() + missing[:, None] + missing[None, :]
     ).mean(-1)
