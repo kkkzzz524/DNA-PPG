@@ -72,3 +72,13 @@ Full 收缩压相对原版下降 0.22，配对 95% 区间为 [−0.84, 0.40]。�
 ### 5B-C · 生理指标自适应加权
 
 运行 `.venv/Scripts/python -m scripts.phys_variants adaptive all`。按批内有效观测计算每维 min(1, (1.4826 × MAD)² / 总体方差)，零变异或整列缺失时权重为零。跨维归一化后计算距离，排除自身并做稳定 softmax。三维均不可靠时对其他样本均匀分配。该变体也改变了归一化，效果不能单独归因于加权。43 项测试通过。
+
+[5B-C 图表](docs/results/adaptive/effects.png) · [配对区间](docs/results/adaptive/contrasts.csv) · [指标](docs/results/adaptive/summary.csv) · [表征](docs/results/adaptive/geometry.csv)
+
+|模型|有效秩|收缩压|舒张压|心率|
+|---|---:|---:|---:|---:|
+|S3|1.99|16.68|8.74|4.69|
+|S4|13.16|15.60|9.10|4.32|
+|Full|10.69|15.76|8.76|4.45|
+
+沿用 5B-B 的训练预算和评价协议。805,120 个目标行均通过归一化检查。S3 两项血压 MAE 相对原版下降 0.399 和 0.239 mmHg，但有效秩由 3.02 降至 1.99。Full 收缩压反升 0.60，95% 区间跨零。单种子且未校正多重比较，后续扩容保留官方损失。
