@@ -86,3 +86,5 @@ Full 收缩压相对原版下降 0.22，配对 95% 区间为 [−0.84, 0.40]。�
 ### 5C · VitalDB 扩容
 
 暂缺授权 MESA 数据，本轮目标为约 20 万段 VitalDB。沿用已构建的 5B 和原病例筛选条件，追加新受试者，固定原 19 人留出集。新增病例缓存复用 data/5b 下的独立病例文件，不改原合并数据。先执行 `.venv/Scripts/python -m scripts.build_5b --expand`，再执行 `.venv/Scripts/python -m scripts.expand_vital all`。后者先核验 5B 前缀、留出身份、窗口间隔及哈希，然后重训 4 轮 TF-C、校准并校验教师、训练 10 轮官方配置学生，最后复用相同下游折。输出位于 outputs/5c，支持轮末续跑。单元测试共 44 项。
+
+- [数据核验](docs/results/5c/cohort.json) · [教师训练](docs/results/5c/tfc.json) · [留出验证](docs/results/5c/validation.json)。共 195 人、200,673 段，176 人 180,830 段训练，19 人 19,843 段留出。TF-C 更新 5,648 步，128 选 1 命中率由校准前 25.15% 升至 66.55%。该指标只衡量跨域检索。

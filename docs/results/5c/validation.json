@@ -1,0 +1,11 @@
+{
+  "data": "ea2f774bd1ca646c99d82640a70b15c0985a28c4528baea99a4273e26a2b602d",
+  "sha256": "88a5b059caa7ed8a4b54479a78a396fdad51df7cd0edf8ea021fcb78d48a63e5",
+  "original": [
+    5.822119176387787,
+    0.25146484375
+  ],
+  "loss": 5.061908394098282,
+  "recall": 0.66552734375,
+  "passed": true
+}
