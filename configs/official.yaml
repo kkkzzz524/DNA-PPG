@@ -1,0 +1,8 @@
+epochs: 50
+batch_size: 256
+temperature_morph: 0.1
+temperature_phys: 0.2
+phys_max: 0.7
+phys_schedule: cosine
+ramp_fraction: 0.5
+profile: official

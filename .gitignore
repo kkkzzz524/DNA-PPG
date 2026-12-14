@@ -1,0 +1,12 @@
+.venv/
+*.egg-info/
+__pycache__/
+.*_cache/
+.env
+reference/
+checkpoints/
+data/
+outputs/
+*.pt
+*.pth
+*.log

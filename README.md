@@ -1,0 +1,52 @@
+# DNA-PPG 复现工程
+
+第一阶段提供独立 Python 包、参数校验、上游源码快照和 GPU 自检。第二阶段已完成 [ResNet-1D 权重加载与逐层验证](docs/resnet.md)。
+
+## 在 Windows PowerShell 中重建
+
+在本目录执行，需要 Git、uv 和兼容 CUDA 12.1 的 NVIDIA 驱动。
+
+```powershell
+uv sync --locked --no-editable
+./scripts/restore.ps1
+uv run --locked --no-editable python scripts/verify.py
+uv run --locked --no-editable pytest -q
+uv run --locked --no-editable ruff check src tests scripts
+uv run --locked --no-editable mypy
+```
+
+已安装环境可直接运行 `.venv/Scripts/python.exe scripts/verify.py`。自检需要 GPU，配置测试仅需 CPU。
+锁文件固定项目依赖，reference.json 固定上游提交与权重摘要。摘要用于检测后续文件变化，未由作者签名。
+上游目录只用于比对，不加入包搜索路径。脚本不会覆盖已有的不同权重。
+
+[源码审查记录](docs/audit.md)列出实验差异。configs 中两份配置仅覆盖首批已核对的训练参数。
+数据放在 data/，模型放在 checkpoints/，运行结果写入 outputs/，这些目录均不纳入版本控制。
+依赖范围覆盖重构工程第一阶段，原仓库脚本的额外依赖按后续模块引入。
+
+
+
+## 第三阶段
+
+[PPG-BP 实验报告、结果和复跑命令](docs/ppgbp.md)
+
+[PPG-BP 多种子、特征层及嵌套交叉验证补充实验](docs/sensitivity.md)
+
+## 第四阶段
+
+[双邻域对齐算法、配置差异与数值验证](docs/alignment.md)
+
+## 第五阶段试验
+
+[自主 TF-C 训练、教师校准与小规模 DNA-PPG 预训练](docs/teacher.md)
+
+## 5B
+
+[十万段预训练实验与下游对照](docs/5b.md) · [实验协议与复跑方法](docs/5b_protocol.md)
+
+[5B 表 4 五组消融实验](docs/ablation.md) · [消融复跑协议](docs/ablation_protocol.md)
+
+## 版本记录
+
+每个实验阶段单独提交，记录方法、复跑入口和验证结果。数据、受试者级预测、模型权重、虚拟环境及上游仓库均保留在本地。文档中指向 outputs/ 的路径需要本地复跑生成。
+
+- 基线至 5B-A · [血氧尺度回退](docs/spo_fallback.md) 和 [阶段报告](docs/DNA-PPG-report.html)。已完成五组消融及三组血氧尺度回退实验，39 项测试通过。原版 Full 继续作为主基线。
