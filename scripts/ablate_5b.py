@@ -57,7 +57,8 @@ def fit(
     morph, soft, phys = GROUPS[name]
     student = Student(cfg).to(DEVICE)
     student.load_state_dict(initial)
-    sampler = PairSampler(ids.tolist(), BATCH, SEED, official=True)
+    seed = shared["seed"]
+    sampler = PairSampler(ids.tolist(), BATCH, seed, official=True)
     n = len(sampler)
     meta = {**shared, "name": name, "init": init_hash(student), "steps": n * EPOCHS}
     if n != 629:
@@ -75,8 +76,8 @@ def fit(
         opt.load_state_dict(checkpoint["optimizer"])
         records = checkpoint["records"]
     for epoch in range(len(records) + 1, EPOCHS + 1):
-        torch.manual_seed(SEED + epoch)
-        rng = np.random.default_rng(SEED + epoch)
+        torch.manual_seed(seed + epoch)
+        rng = np.random.default_rng(seed + epoch)
         sampler.set_epoch(epoch)
         student.train()
         stats = []
