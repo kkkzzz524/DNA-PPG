@@ -196,3 +196,5 @@ S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高
 运行 `.venv/Scripts/python -m scripts.stage8_eval` 验证训练记录并评估所有种子。可加 `--seed 42` 单独复核基线，已核对 21 项任务与模型组合的三轮指标，绝对差均在 1e-10 内。每个预训练种子、任务内对三项对比计算 10,000 次配对重采样区间，正值表示改善。`positive_seeds` 只统计下游划分，不能作为独立预训练次数。
 
 执行 `.venv/Scripts/python -m scripts.stage8_report` 汇总完整的 3 × 3 × 7 组指标及配对比较。脚本检查模型摘要与 90 条训练轮次记录，输出到 `docs/results/stage8`。`training_sd` 是三个预训练种子各自三轮均值的样本标准差，`split_sd` 是每个编码器在三轮下游划分上的标准差再取平均。
+
+下游评估现在可按单个已完成的编码器缓存 DaLiA 折外预测，完整评估仍会核对权重 SHA-256、标签、行号和划分。该优化允许较耗时的逐窗回归与后续训练并行。

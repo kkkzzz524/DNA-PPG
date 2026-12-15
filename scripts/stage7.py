@@ -90,7 +90,7 @@ def evaluate(name, models, *, root=ROOT):
     prior = pd.read_csv(DEST / name / "predictions.csv", dtype={"subject": str})
     reference = prior[prior.model == "5B"]
     print(name, len(df), df.subject.nunique(), flush=True)
-    for key in ["Full", *sorted(set(models) - {"Full"})]:
+    for key in sorted(models, key=lambda name: (name != "Full", name)):
         path, sha = models[key]
         dest = folder / f"{key}.csv.gz"
         if dest.exists():
