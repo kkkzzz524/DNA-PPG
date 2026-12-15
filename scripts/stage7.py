@@ -78,8 +78,8 @@ def encode(path, sha, signals):
     ).numpy()
 
 
-def evaluate(name, models):
-    folder = ROOT / name
+def evaluate(name, models, *, root=ROOT):
+    folder = root / name
     folder.mkdir(exist_ok=True, parents=True)
     df, x = LOADERS[name]()
     pd.testing.assert_frame_equal(
@@ -102,7 +102,7 @@ def evaluate(name, models):
             with threadpool_limits(limits=1):
                 p = score(name, df, z.astype(float)).assign(sha=sha)
         check_rows(p, reference)
-        if key == "Full":
+        if key == "Full" and root == ROOT:
             np.testing.assert_allclose(
                 p.prediction, reference.prediction, rtol=0, atol=1e-6
             )

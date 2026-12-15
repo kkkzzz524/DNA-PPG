@@ -192,3 +192,5 @@ S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高
 ### 第八阶段　跨预训练种子验证
 
 在项目根目录设置 `$env:PYTHONPATH="src"` 后运行 `.venv/Scripts/python -m scripts.stage8_train`。复用 5B 的种子 42，新增 142 和 242，分别训练 S3、S4、Full。固定数据、教师、批量 128 和 6,290 步，种子控制初始化与每轮采样、增强。按轮恢复，新增模型保存在 `outputs/stage8/<seed>`。主比较为 S4 相对 S3 在收缩压与 DaLiA 心率上的增益方向。补充比较 Full 相对 S4、Full 相对 S3，并报告全部七项任务。预训练种子与下游划分种子分开统计。
+
+运行 `.venv/Scripts/python -m scripts.stage8_eval` 验证训练记录并评估所有种子。可加 `--seed 42` 单独复核基线，已核对 21 项任务与模型组合的三轮指标，绝对差均在 1e-10 内。每个预训练种子、任务内对三项对比计算 10,000 次配对重采样区间，正值表示改善。`positive_seeds` 只统计下游划分，不能作为独立预训练次数。

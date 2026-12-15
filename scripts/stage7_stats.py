@@ -85,7 +85,7 @@ def auc_draws(y, pred, ids, weights):
     return np.divide(num, denom, out=np.full(len(num), np.nan), where=denom > 0)
 
 
-def analyze(dataset, task, df, names, draws=DRAWS):
+def analyze(dataset, task, df, names, draws=DRAWS, *, contrasts=PAIRS):
     classification = task in ("arousal", "valence", "TMD")
     metric = roc_auc_score if classification else mean_absolute_error
     groups = np.unique(df.cluster)
@@ -126,7 +126,7 @@ def analyze(dataset, task, df, names, draws=DRAWS):
     if len(samples) < 0.95 * draws:
         raise ValueError("Insufficient valid cluster draws")
     sign = 1 if classification else -1
-    pairs = np.array([[names.index(a), names.index(b)] for a, b in PAIRS])
+    pairs = np.array([[names.index(a), names.index(b)] for a, b in contrasts])
 
     def difference(x):
         return sign * (x[:, pairs[:, 0]] - x[:, pairs[:, 1]])
@@ -138,7 +138,7 @@ def analyze(dataset, task, df, names, draws=DRAWS):
     critical = np.quantile((np.abs(effects - point) / sd.clip(min=1e-12)).max(1), 0.95)
     span = critical * sd
     records = []
-    for j, (new, base) in enumerate(PAIRS):
+    for j, (new, base) in enumerate(contrasts):
         records.append(
             {
                 "dataset": dataset,
