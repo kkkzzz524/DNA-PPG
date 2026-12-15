@@ -66,3 +66,32 @@ def test_mirror_priority_and_version(monkeypatch):
     monkeypatch.setenv("DNA_PPG_DALIA_TUNA", "http://example.org/test")
     with pytest.raises(ValueError):
         fetch.candidates("dalia", "publisher")
+
+
+def test_dalia_weighting_and_leakage():
+    from scripts.audit_dalia import MODELS, audit
+
+    ids = np.array([*range(15), 0])
+    windows = pd.DataFrame({"subject": ids, "HR": 70.0})
+    frames = [
+        pd.DataFrame(
+            {
+                "subject": ids,
+                "row": np.arange(16),
+                "fold": ids % 5,
+                "model": m,
+                "seed": s,
+                "truth": 70.0,
+                "prediction": 70.0 + (ids == 0),
+            }
+        )
+        for m in MODELS
+        for s in [42, 43, 44]
+    ]
+    frame = pd.concat(frames, ignore_index=True)
+    summary = audit(frame, windows)
+    np.testing.assert_allclose(summary.window_mae, 2 / 16)
+    np.testing.assert_allclose(summary.participant_mae, 1 / 15)
+    frame.loc[0, "fold"] = 2
+    with pytest.raises(ValueError, match="crossed"):
+        audit(frame, windows)
