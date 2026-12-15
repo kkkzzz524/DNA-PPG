@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA-PPG · 复现实验报告</title>
+<style>
+*{box-sizing:border-box}body{--ink:#102943;--blue:#1268ae;--red:#b44132;--line:#d8e2ea;margin:0;color:var(--ink);font:16px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header{width:min(1160px,92%);margin:auto}
+header,nav,.flex,.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.flex{justify-content:space-between}
+header{padding:18px 0;border-bottom:2px solid var(--ink)}
+strong{font:bold 26px Georgia}small,p,footer{color:#50667b}small{font-size:14px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:white;padding:5px 12px;border-radius:5px}
+button:hover,select:hover{border-color:var(--blue);color:var(--blue)}
+button[aria-pressed=true]{background:var(--ink);color:white}
+nav button{border:0}
+.hero,.split{display:grid;grid-template-columns:1fr 1.18fr;gap:5%;align-items:center;padding:44px 0}
+h1,h2,h3,p{margin:0 0 14px}h1{font-size:clamp(31px,3.5vw,48px);line-height:1.3;letter-spacing:-1px}
+h2{font-size:27px;line-height:1.4}h3{font-size:19px}
+em{color:var(--blue);font:600 13px/2.6 Consolas,monospace;letter-spacing:2px}
+svg{width:100%;display:block;font:15px Arial,"Microsoft YaHei";fill:#526980}
+figure{margin:0;background:#f3f8fc;padding:20px;border-radius:8px}
+figcaption{font-size:14px;color:#425c73}
+.stats{border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:20px 0}
+.stats div{padding-left:18px;border-left:3px solid #bed7ec}
+.stats b{display:block;font:600 31px Georgia;color:var(--blue)}
+section{padding:32px 0}article{padding:22px 0;border-top:1px solid var(--line)}
+.controls{margin-bottom:18px;gap:8px}
+.row{display:grid;align-items:center;grid-template-columns:105px 1fr 145px;gap:10px;font-size:15px;padding:5px 8px;border-bottom:1px solid #edf1f5}
+.row:hover{background:#f3f8fc}.row span:last-child{text-align:right}
+.track{height:13px;background:#f1f5f8;position:relative}
+i{display:block;background:var(--blue);height:100%}
+.effect{grid-template-columns:140px 1fr 245px}
+.effect .track{background:linear-gradient(to right,transparent 49.8%,#8497a9 49.8% 50.2%,transparent 50.2%)}
+.effect i{position:absolute;top:5px;height:3px}
+u{position:absolute;top:1px;width:11px;height:11px;border-radius:50%;transform:translateX(-50%)}
+details{margin:15px 0}summary{cursor:pointer;color:var(--blue)}
+footer{border-top:1px solid var(--line);padding:20px 0;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:800px){.hero,.split{grid-template-columns:1fr;gap:20px;padding:22px 0}.stats{grid-template-columns:1fr 1fr;gap:16px}.stats b{font-size:24px}nav{gap:3px}button,select{font-size:14px;padding:6px 8px}.row{grid-template-columns:65px 1fr 107px;font-size:13px;gap:4px;padding:6px 0}.effect{grid-template-columns:1fr auto}.effect .track{grid-area:2/1/3/3}figure{padding:12px}}
+@media print{section[hidden]{display:block!important}nav{display:none}.row,figure,article{break-inside:avoid}body{print-color-adjust:exact}}
+</style>
+<header><strong>DNA-PPG</strong><nav aria-label="报告章节">
+<button>研究概览</button><button>模型表现</button><button>组件消融</button><button>预测散点</button>
+</nav></header>
+<main>
+<section style="padding-top:0">
+<div class="hero">
+<div><em>REPRODUCTION REPORT　/　07</em>
+<h1>同一套预训练方法，<br>不同任务的收益有多大？</h1>
+<p>在生理对齐的基础上加入形态学习和联合调度后，PPG-BP 收缩压误差降低了 <b style="color:var(--blue)">1.64 mmHg</b>，DaLiA 心率误差却增加了 <b style="color:var(--red)">1.07 bpm</b>。选择模型时，需要分别考察目标任务。</p>
+<button onclick="show(2)">查看配对实验 →</button></div>
+<figure><div class="flex"><b>VitalDB 实测 PPG</b><select id="sample" aria-label="波形样本"><option>受试者 A</option><option>受试者 B</option></select></div>
+<svg id="wave" viewBox="0 0 560 235" role="img" aria-label="10 秒标准化脉搏波"></svg>
+<figcaption>横轴为时间（秒），纵轴为标准化幅值。采样率 125 Hz，每段 1,250 点。</figcaption></figure></div>
+<div class="stats"><div><b>200,673</b>5C 预训练及留出片段</div><div><b>4 / 7</b>下游数据集 / 任务</div><div><b>14 + 3</b>受控模型与外部参照</div><div><b>105</b>跨任务配对比较</div></div>
+<br><h2>复现进展</h2>
+<article><h3>阶段 1–4　从官方权重到双邻域对齐</h3><p>已完成工程初始化、ResNet-1D 重建和官方权重加载。8 组主干数值对照的最大绝对误差为 0。在 PPG-BP 上建立按受试者划分的回归基线，比较特征层和预处理方法。随后实现正样本采样、增强、InfoNCE、TF-C、TF-Soft、Morph-SSL、Phys-Align 和动态联合优化。</p></article>
+<article><h3>阶段 5　扩大训练集后，两个心率任务的结果出现分化</h3><p>先训练 TF-C 教师，再训练 DNA-PPG 学生。VitalDB 从 98 人的 100,468 段扩至 195 人的 200,673 段，固定留出 19 人。学生模型有效秩从 10.52 升至 16.37。DaLiA 心率 MAE 从 9.86 降至 8.54 bpm，PPG-BP 心率 MAE 从 4.33 升至 4.70 bpm。扩容也增加了优化步数，无法单独归因于样本量。</p></article>
+<article><h3>阶段 6–7　四个数据集上的迁移与消融</h3><p>官方权重在四项回归任务上均优于 14 个受控模型。血氧尺度回退和自适应加权分别让 Full 的 DaLiA 心率 MAE 降低 0.443 和 0.283 bpm，仍未超过仅做生理对齐的 S3。情绪分类样本较少，尚无稳定收益。</p>
+<p><b>下一步</b>　优先用多个预训练种子重跑 S3、S4 和 Full，验证结果能否重复。目前仅用一个预训练种子。MESA、SDB 和 VitalVideos 尚未取得，结论仅覆盖已验证的数据集。</p></article>
+</section>
+<section hidden><em>01　/　PERFORMANCE</em><h2>不同模型在同一任务上的表现</h2>
+<div class="controls"><select class="task" aria-label="排名任务"></select><select id="seed" aria-label="下游划分"><option value="mean">三轮均值 ± 标准差</option><option>seed42</option><option>seed43</option><option>seed44</option></select><label><input type="checkbox" checked id="refs"> 显示外部参照</label></div>
+<p id="info"></p><div id="bars"></div><small>蓝色为受控模型，灰色为外部参照。条长从零起算，按当前指标从优到劣排序。名次不代表差异具有统计显著性。</small>
+</section>
+<section hidden><em>02　/　ABLATION</em><h2>加入组件后，结果改善了多少？</h2>
+<div class="controls"><select class="task" aria-label="消融任务"></select><select id="ci" aria-label="区间类型"><option>95% 同时区间</option><option>95% 单项区间</option></select></div>
+<p id="explain"></p><div id="forest"></div>
+<small>左列为新模型与对照，右列为增益和区间。竖线表示零增益，蓝色表示改善，红色表示退步，灰色表示区间包含零。每个任务用 10,000 次配对 Bootstrap，按人重采样，PPG-BP 按重复波形关联组重采样。同时区间覆盖单个任务内的 15 项比较。</small>
+</section>
+<section hidden><em>03　/　OUT-OF-FOLD PREDICTIONS</em><h2>5C 在 PPG-BP 上的折外预测</h2>
+<div class="split"><div><select id="target" aria-label="预测目标"><option value="SBP">收缩压</option><option value="DBP">舒张压</option><option value="HR">心率</option></select>
+<h3 id="error" style="margin-top:22px"></h3><p>每个蓝点代表一位受试者，纵坐标取三轮折外预测的平均值。红色虚线表示预测等于实测，线上方为高估，下方为低估。将鼠标移到点上可查看具体数值。</p><p>图中共 219 人。上方 MAE 先按每轮预测计算，再对三轮取平均，因此与散点到虚线的平均纵向距离可能不同。</p></div>
+<figure><svg viewBox="0 0 470 460" id="scatter" role="img" aria-label="实测值与预测值散点"></svg></figure></div>
+</section>
+<details><summary>模型代号与评价方法</summary><p>S1 为 Morph-SSL，S2 加入 TF-Soft。S3 为 Phys-Align，S4 结合形态学习和生理对齐。Full 含全部组件。A、B、C 分别代表血氧尺度回退、全零行修复、自适应加权。random、official 和 5C 分别为随机初始化、官方权重和扩容模型。</p>
+<p>14 个受控模型使用相同的 5B 数据和种子 42，训练 10 轮共 6,290 步。冻结 512 维编码器，在各目标域用种子 42、43、44 做三轮分组五折验证。回归通过内层四折选择 Ridge 正则项，分类采用逻辑回归。各任务均用目标域训练折标签拟合预测头。</p></details>
+<footer>DNA-PPG　·　阶段 7 离线报告　｜　数据来自 docs/results/stage7、VitalDB 5B 诊断样本与 5C 折外预测。含个体级数据，仅供本地分析。</footer>
+</main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id);
+const tasks=[
+ ['ppgbp','SBP','PPG-BP · 收缩压','mmHg'],['ppgbp','DBP','PPG-BP · 舒张压','mmHg'],
+ ['ppgbp','HR','PPG-BP · 心率','bpm'],['dalia','HR','PPG-DaLiA · 心率','bpm'],
+ ['wesad','valence','WESAD · 效价',''],['wesad','arousal','WESAD · 唤醒度',''],
+ ['ecsmp','TMD','ECSMP · 心境扰动','']
+];
+const menus=document.querySelectorAll('.task');
+const buttons=document.querySelectorAll('nav button');
+function show(n){
+ document.querySelectorAll('section').forEach((s,i)=>s.hidden=i!==n);
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ window.scrollTo(0,0);
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i));
+menus.forEach(m=>{
+ tasks.forEach(t=>m.add(new Option(t[2])));
+ m.onchange=()=>{menus.forEach(x=>x.selectedIndex=m.selectedIndex);render()};
+});
+function wave(){
+ const a=data.waves[el('sample').selectedIndex];
+ const extent=Math.ceil(Math.max(...a.map(Math.abs)));
+ const path=a.map((v,i)=>(40+i*0.4).toFixed(1)+','+(105-90*v/extent).toFixed(2)).join(' ');
+ let grid='';
+ for(let j=0;j<=10;j++)grid+=`<path d="M${40+j*50} 15v180" stroke="#d9e5ed"/><text x="${40+j*50}" y="220" text-anchor="middle">${j}</text>`;
+ for(let j=-1;j<=1;j++)grid+=`<path d="M40 ${105-90*j}h500" stroke="#ccdce8"/><text x="30" y="${110-90*j}" text-anchor="end">${extent*j}</text>`;
+ el('wave').innerHTML=grid+`<polyline points="${path}" fill="none" stroke="#1268ae" stroke-width="2.2"/>`;
+}
+const fmt=n=>n.toFixed(3);
+function render(){
+ const [ds,t,,unit]=tasks[menus[0].selectedIndex];
+ const match=r=>r.dataset===ds&&r.task===t;
+ const external=r=>['5C','official','random'].includes(r.model);
+ const k=el('seed').value;
+ const rows=data.scores.filter(r=>match(r)&&(el('refs').checked||!external(r)));
+ const reg=rows[0].metric==='MAE';
+ rows.sort((a,b)=>(reg?1:-1)*(a[k]-b[k]));
+ const max=reg?Math.max(...rows.map(r=>r[k])):1;
+ el('info').textContent=rows[0].subjects+' 人　·　'+(reg?'MAE 越低越好（'+unit+'）':'AUROC 越高越好')+'　·　当前最优 '+rows[0].model+'　'+fmt(rows[0][k]);
+ el('bars').innerHTML=rows.map(r=>`<div class="row"><b>${r.model}</b><div class="track"><i style="width:${100*r[k]/max}%;background:${external(r)?'#8699ac':'var(--blue)'}"></i></div><span>${fmt(r[k])}${k==='mean'?' ± '+fmt(r.sd):''}</span></div>`).join('');
+ const pairs=data.effects.filter(match);
+ const [lo,hi]=el('ci').selectedIndex?['low','high']:['sim_low','sim_high'];
+ const bound=Math.max(...pairs.flatMap(r=>[Math.abs(r[lo]),Math.abs(r[hi])]))*1.05;
+ const pos=x=>50+50*x/bound;
+ el('explain').textContent=(reg?'对照 MAE 减去新模型 MAE（'+unit+'）':'新模型 AUROC 减去对照 AUROC')+'。正值表示改善。图中范围为 ±'+fmt(bound)+'。';
+ el('forest').innerHTML=pairs.map(r=>{
+ const c=r[lo]>0?'var(--blue)':r[hi]<0?'var(--red)':'#8294a5';
+ return `<div class="row effect"><b>${r.new} vs ${r.base}</b><div class="track"><i style="background:${c};left:${pos(r[lo])}%;width:${pos(r[hi])-pos(r[lo])}%"></i><u style="background:${c};left:${pos(r.gain)}%"></u></div><span>${fmt(r.gain)}　[${fmt(r[lo])}, ${fmt(r[hi])}]</span></div>`
+ }).join('');
+}
+function scatter(){
+ const t=el('target').value, pts=data.points[t], unit=t==='HR'?'bpm':'mmHg';
+ const score=data.scores.find(r=>r.dataset==='ppgbp'&&r.task===t&&r.model==='5C');
+ el('error').textContent='三轮平均 MAE　'+fmt(score.mean)+' '+unit;
+ const low=Math.floor(Math.min(...pts.flat())/10)*10;
+ const step=Math.ceil((Math.max(...pts.flat())-low)/50)*10;
+ const scale=x=>(x-low)*74/step;
+ let grid='';
+ for(let j=0;j<=5;j++){
+ const x=65+74*j,y=395-74*j,v=low+j*step;
+ grid+=`<path d="M${x} 25v370M65 ${y}h370" stroke="#d2dfe9"/><text x="${x}" y="417" text-anchor="middle">${v}</text><text x="55" y="${y+5}" text-anchor="end">${v}</text>`;
+ }
+ el('scatter').innerHTML=grid+`<path d="M65 395L435 25" stroke="#bd4131" stroke-width="2" stroke-dasharray="6 4"/><text x="250" y="447" text-anchor="middle">实测值（${unit}）</text><text transform="translate(17 210) rotate(-90)" text-anchor="middle">预测值（${unit}）</text>`+pts.map(([x,y])=>`<circle cx="${65+scale(x)}" cy="${395-scale(y)}" r="4" fill="#1268ae" opacity=".6"><title>实测 ${x}，预测 ${y} ${unit}</title></circle>`).join('');
+}
+el('sample').onchange=wave;
+el('target').onchange=scatter;
+for(const id of ['seed','ci','refs'])el(id).onchange=render;
+wave();render();scatter();show(0);
+</script></html>

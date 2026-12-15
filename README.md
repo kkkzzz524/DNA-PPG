@@ -180,3 +180,9 @@ S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高
 #### 第七阶段分析报告
 
 [中文报告与复跑命令](docs/stage7.md) · [表征诊断](docs/results/stage7/geometry.csv) · [任务排序相关](docs/results/stage7/spearman.csv)。执行 `.venv/Scripts/python -m scripts.stage7_rank` 复算。14 个受控模型中，有效秩与负 MAE 的 Spearman 相关在 PPG-BP 收缩压上为 +0.670，在 DaLiA 心率上为 −0.859。A-Full 与 C-Full 对原始 Full 的 DaLiA 增益分别为 0.443、0.283 bpm，但未超过原始 S3。保留各任务独立结果，避免按有效秩统一选择模型。第七阶段已完成，53 项测试、Ruff 与 mypy 通过。
+
+#### 交互式研究进展报告
+
+汇报改用离线 HTML。项目根目录运行 `.venv/Scripts/python -m scripts.build_progress`，用浏览器打开 `../output/DNA-PPG-progress.html`。页面展示阶段 1–7 的进展，支持切换实测波形、七项任务、下游划分种子、外部参照、配对区间和三项 PPG-BP 折外预测。
+
+[生成器](scripts/build_progress.py) 使用 [页面模板](docs/progress.template.html)、第七阶段 summary.csv 和 effects.csv，以及本地的 `data/5b/vital.npz`、`outputs/5b/diagnostic_indices.npy`、`outputs/5c/predictions.csv`。页面内嵌两段波形和按人汇总的预测，省略受试者编号。请将生成文件保留在本地，不上传到公开仓库。
