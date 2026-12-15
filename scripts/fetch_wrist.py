@@ -1,15 +1,71 @@
 """Fetch selected ZIP members from the official research archives."""
 
 import argparse
+import hashlib
 import io
+import os
 import re
 import subprocess
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import urlsplit
 
 RAW = Path("data/raw/stage6")
 LINKS = {"wesad": "HGdUkoNlW1Ub0Gx", "dalia": "pfHzlTepXkiJ4jP"}
+
+
+TAIL_SHA = {
+    "dalia": "485f20b40e4b09aa82afe900a123179d292fd490d960acbf76baf3f6f89b146c",
+    "wesad": "219628668b9378caaa1d6a503ee572753ed38485fbc2b7d1e5100614da6b05f9",
+    "ecsmp": "5e14b4563aa05708658863581593d656887750e83804be6ac915606a4e59dd80",
+}
+
+
+def candidates(dataset, official):
+    urls = []
+    for key, host in (
+        ("TUNA", "mirrors.tuna.tsinghua.edu.cn"),
+        ("ALIYUN", "mirrors.aliyun.com"),
+    ):
+        url = os.environ.get(f"DNA_PPG_{dataset.upper()}_{key}")
+        if url:
+            parts = urlsplit(url)
+            if parts.scheme != "https" or parts.netloc != host:
+                raise ValueError(f"Expected HTTPS mirror at {host}")
+            urls.append(url)
+    return [*urls, official]
+
+
+def read_range(url, span, size):
+    return subprocess.check_output(
+        [
+            "curl.exe",
+            "-fsSL",
+            "--proto",
+            "=https",
+            "--retry",
+            "2",
+            "--max-time",
+            "300",
+            "--max-filesize",
+            str(size),
+            "--range",
+            span,
+            url,
+        ]
+    )
+
+
+def select_source(urls, size, expected):
+    for url in urls:
+        try:
+            tail = read_range(url, f"-{size}", size)
+        except subprocess.CalledProcessError:
+            continue
+        if len(tail) == size and hashlib.sha256(tail).hexdigest() == expected:
+            return tail, url
+    raise ValueError("No matching archive directory. Check source and pinned version.")
 
 
 def fetch(dataset):
@@ -21,25 +77,11 @@ def fetch(dataset):
         else f"https://uni-siegen.sciebo.de/s/{LINKS[dataset]}/download"
     )
 
-    def read(span):
-        return subprocess.check_output(
-            [
-                "curl.exe",
-                "-fsSL",
-                "--retry",
-                "2",
-                "--max-time",
-                "300",
-                "--range",
-                span,
-                url,
-            ]
-        )
-
     tail_size = 262144 if dataset == "ecsmp" else 65536
-    tail = read(f"-{tail_size}")
-    if len(tail) != tail_size:
-        raise ValueError("Server must support partial downloads")
+    sources = candidates(dataset, url)
+    tail, source = select_source(sources, tail_size, TAIL_SHA[dataset])
+    print("Selected", urlsplit(source).hostname, flush=True)
+
     # Recover directory offset from EOCD. Each selected member is CRC checked.
     import struct
 
@@ -59,7 +101,7 @@ def fetch(dataset):
         folder.mkdir(exist_ok=True)
         path = folder / f"{start}-{end}"
         if not path.exists() or path.stat().st_size != end - start:
-            chunk = read(f"{start}-{end - 1}")
+            chunk = read_range(source, f"{start}-{end - 1}", end - start)
             if len(chunk) != end - start:
                 raise ValueError("Invalid range")
             path.write_bytes(chunk)

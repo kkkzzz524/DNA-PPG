@@ -133,3 +133,7 @@ if ($LASTEXITCODE -ne 0) { throw "Download incomplete" }
 if ($LASTEXITCODE -ne 0) { throw "Evaluation incomplete" }
 .venv/Scripts/python -m scripts.plot_wrist
 ```
+
+### 2026-12-15 · 开源数据下载优先级
+
+腕带下载器按清华 TUNA、阿里云、原发布者的顺序检查已配置的 HTTPS 归档地址。环境变量为 `DNA_PPG_<数据集大写>_TUNA` 与 `DNA_PPG_<数据集大写>_ALIYUN`，例如 `DNA_PPG_DALIA_TUNA`。填写镜像站实际存在的完整 ZIP 地址。镜像需支持 Range 请求且归档尾部 SHA-256 与原发布版一致。未配置或版本检查未通过时继续检查下一来源。单个文件另做 ZIP CRC 检查，缓存留在本地。本轮未找到清华或阿里云可验证的同版 DaLiA，使用锡根大学原版继续下载。49 项测试通过。

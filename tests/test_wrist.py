@@ -41,3 +41,28 @@ def test_period_means_align():
     )
     d, x = aggregate("wesad", df, np.array([[1], [9], [5]]))
     assert dict(zip(d.subject, x[:, 0], strict=True)) == {"S1": 9, "S2": 3}
+
+
+def test_mirror_priority_and_version(monkeypatch):
+    import hashlib
+
+    from scripts import fetch_wrist as fetch
+
+    tuna = "https://mirrors.tuna.tsinghua.edu.cn/test.zip"
+    ali = "https://mirrors.aliyun.com/test.zip"
+    monkeypatch.setenv("DNA_PPG_DALIA_TUNA", tuna)
+    monkeypatch.setenv("DNA_PPG_DALIA_ALIYUN", ali)
+    urls = fetch.candidates("dalia", "publisher")
+    assert urls == [tuna, ali, "publisher"]
+    monkeypatch.setattr(
+        fetch, "read_range", lambda url, span, size: b"old" if url == tuna else b"new"
+    )
+    assert fetch.select_source(urls, 3, hashlib.sha256(b"new").hexdigest()) == (
+        b"new",
+        ali,
+    )
+    with pytest.raises(ValueError):
+        fetch.select_source(urls, 3, "invalid")
+    monkeypatch.setenv("DNA_PPG_DALIA_TUNA", "http://example.org/test")
+    with pytest.raises(ValueError):
+        fetch.candidates("dalia", "publisher")
