@@ -176,3 +176,7 @@ if ($LASTEXITCODE -ne 0) { throw "Evaluation incomplete" }
 [性能矩阵](docs/results/stage7/performance.png) · [配对效应](docs/results/stage7/effects.png) · [各轮指标](docs/results/stage7/summary.csv) · [增益与区间](docs/results/stage7/effects.csv) · [检查点摘要](docs/results/stage7/audit.json)
 
 S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高 1.07 bpm。加入形态分支及联合调度的效果依赖任务。
+
+#### 第七阶段分析报告
+
+[中文报告与复跑命令](docs/stage7.md) · [表征诊断](docs/results/stage7/geometry.csv) · [任务排序相关](docs/results/stage7/spearman.csv)。执行 `.venv/Scripts/python -m scripts.stage7_rank` 复算。14 个受控模型中，有效秩与负 MAE 的 Spearman 相关在 PPG-BP 收缩压上为 +0.670，在 DaLiA 心率上为 −0.859。A-Full 与 C-Full 对原始 Full 的 DaLiA 增益分别为 0.443、0.283 bpm，但未超过原始 S3。保留各任务独立结果，避免按有效秩统一选择模型。第七阶段已完成，53 项测试、Ruff 与 mypy 通过。
