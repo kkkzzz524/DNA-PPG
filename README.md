@@ -186,3 +186,5 @@ S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高
 汇报改用离线 HTML。项目根目录运行 `.venv/Scripts/python -m scripts.build_progress`，用浏览器打开 `../output/DNA-PPG-progress.html`。页面展示阶段 1–7 的进展，支持切换实测波形、七项任务、下游划分种子、外部参照、配对区间和三项 PPG-BP 折外预测。
 
 [生成器](scripts/build_progress.py) 使用 [页面模板](docs/progress.template.html)、第七阶段 summary.csv 和 effects.csv，以及本地的 `data/5b/vital.npz`、`outputs/5b/diagnostic_indices.npy`、`outputs/5c/predictions.csv`。页面内嵌两段波形和按人汇总的预测，省略受试者编号。请将生成文件保留在本地，不上传到公开仓库。
+
+界面更新采用浅灰背景、半透明吸顶导航和蓝紫渐变波形，按窗口宽度重绘坐标。重新生成后刷新浏览器即可查看，实验数据和评价口径保持不变。

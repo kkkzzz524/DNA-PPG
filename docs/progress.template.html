@@ -39,6 +39,59 @@ footer{border-top:1px solid var(--line);padding:20px 0;font-size:14px}
 [hidden]{display:none!important}
 @media(max-width:800px){.hero,.split{grid-template-columns:1fr;gap:20px;padding:22px 0}.stats{grid-template-columns:1fr 1fr;gap:16px}.stats b{font-size:24px}nav{gap:3px}button,select{font-size:14px;padding:6px 8px}.row{grid-template-columns:65px 1fr 107px;font-size:13px;gap:4px;padding:6px 0}.effect{grid-template-columns:1fr auto}.effect .track{grid-area:2/1/3/3}figure{padding:12px}}
 @media print{section[hidden]{display:block!important}nav{display:none}.row,figure,article{break-inside:avoid}body{print-color-adjust:exact}}
+body{--ink:#1d1d1f;--blue:#0066cc;--red:#be392f;--line:#dedee3;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header{width:100%;padding:12px max(4%,(100% - 1080px)/2);position:sticky;top:0;z-index:5;background:rgba(250,250,252,.85);backdrop-filter:blur(22px) saturate(170%);border-bottom:1px solid #0001}
+main{max-width:1080px}
+strong{font-weight:700;font-family:inherit;font-size:22px;letter-spacing:-.8px}
+nav{gap:4px}
+button,select{border-radius:30px;padding:8px 18px;font-size:14px;transition:background .2s}
+nav button{background:transparent;padding:6px 16px}
+button:hover{background:#e6edf6}
+button[aria-pressed=true]{background:#1d1d1f}
+.hero{display:block;text-align:center;padding:48px 0 24px}
+em{font-weight:600;font-size:15px;font-family:inherit;letter-spacing:.6px;color:#0066cc}
+h1{font-size:clamp(34px,5vw,68px);line-height:1.17;letter-spacing:-.04em;margin:14px auto 18px}
+h1 span{background:linear-gradient(105deg,#0071e3,#6356eb 55%,#a43aca);background-clip:text;color:transparent}
+p,small,footer{color:#626267}
+.hero p{max-width:720px;margin:0 auto 22px;font-size:18px;text-wrap:pretty}
+.hero button{background:#0071e3;color:white;font-size:16px;padding:10px 24px;border:0}
+.hero button:hover{background:#0077ed}
+figure,.stats,article,section:not(:first-child){background:white;border-radius:28px;box-shadow:0 5px 22px #18184705}
+.hero figure{margin-top:34px;padding:18px 32px;background:radial-gradient(ellipse at 75% 30%,#f3efff,transparent 60%),linear-gradient(115deg,#eaf6ff,white 55%);text-align:left}
+#wave{height:206px;font-size:15px}
+#wave polyline{filter:drop-shadow(0 4px 4px #4656ec30)}
+figcaption{color:#63636c;font-size:13px;text-align:center}
+.stats{border:0;text-align:center;padding:28px 0}
+.stats div{border-left:1px solid var(--line);padding:0;font-size:14px;color:#626267}
+.stats div:first-child{border:none}
+.stats b{font:650 38px/1.35 "Segoe UI",sans-serif;letter-spacing:-1px;color:var(--ink)}
+h2{font-size:clamp(26px,3vw,40px);letter-spacing:-.03em;margin:14px 0 24px}
+article{border:0;padding:30px 38px;margin:16px 0}
+article p:last-child{margin-bottom:0}
+h3{font-size:21px}
+section:not(:first-child){margin:32px auto;padding:36px}
+.controls{background:#f5f5f7;border-radius:20px;padding:12px;font-size:14px}
+input{accent-color:#0071e3}
+.row{padding-block:9px}
+.track,.track i{border-radius:10px}
+.split figure{background:#f5f5f7}
+details,footer{font-size:14px}
+@media(max-width:800px){
+header{justify-content:center;gap:6px;padding:8px 0}
+nav button{font-size:13px;padding:6px 9px}
+.hero{padding:30px 0 16px}
+.hero p{font-size:16px}
+.hero figure,article,section:not(:first-child){padding:18px;border-radius:20px}
+#wave{height:155px;font-size:16px}
+.stats b{font-size:27px}
+.stats div:nth-child(3){border:0}
+h3{font-size:18px}
+select{max-width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+section:not([hidden]){animation:appear .4s ease-out}
+@keyframes appear{from{opacity:.3;transform:translateY(8px)}}
+}
 </style>
 <header><strong>DNA-PPG</strong><nav aria-label="报告章节">
 <button>研究概览</button><button>模型表现</button><button>组件消融</button><button>预测散点</button>
@@ -46,12 +99,12 @@ footer{border-top:1px solid var(--line);padding:20px 0;font-size:14px}
 <main>
 <section style="padding-top:0">
 <div class="hero">
-<div><em>REPRODUCTION REPORT　/　07</em>
-<h1>同一套预训练方法，<br>不同任务的收益有多大？</h1>
+<div><em>DNA-PPG 复现报告 · 第七阶段</em>
+<h1>同一模型，<span>不同收益。</span></h1>
 <p>在生理对齐的基础上加入形态学习和联合调度后，PPG-BP 收缩压误差降低了 <b style="color:var(--blue)">1.64 mmHg</b>，DaLiA 心率误差却增加了 <b style="color:var(--red)">1.07 bpm</b>。选择模型时，需要分别考察目标任务。</p>
 <button onclick="show(2)">查看配对实验 →</button></div>
 <figure><div class="flex"><b>VitalDB 实测 PPG</b><select id="sample" aria-label="波形样本"><option>受试者 A</option><option>受试者 B</option></select></div>
-<svg id="wave" viewBox="0 0 560 235" role="img" aria-label="10 秒标准化脉搏波"></svg>
+<svg id="wave" preserveAspectRatio="none" viewBox="0 0 560 235" role="img" aria-label="10 秒标准化脉搏波"></svg>
 <figcaption>横轴为时间（秒），纵轴为标准化幅值。采样率 125 Hz，每段 1,250 点。</figcaption></figure></div>
 <div class="stats"><div><b>200,673</b>5C 预训练及留出片段</div><div><b>4 / 7</b>下游数据集 / 任务</div><div><b>14 + 3</b>受控模型与外部参照</div><div><b>105</b>跨任务配对比较</div></div>
 <br><h2>复现进展</h2>
@@ -102,11 +155,14 @@ menus.forEach(m=>{
 function wave(){
  const a=data.waves[el('sample').selectedIndex];
  const extent=Math.ceil(Math.max(...a.map(Math.abs)));
- const path=a.map((v,i)=>(40+i*0.4).toFixed(1)+','+(105-90*v/extent).toFixed(2)).join(' ');
+ const width=el("wave").clientWidth||560, height=el("wave").clientHeight||235;
+ el("wave").setAttribute("viewBox","0 0 "+235*width/height+" 235");
+ const step=(235*width/height-60)/10;
+ const path=a.map((v,i)=>(40+i*step/125).toFixed(1)+','+(105-90*v/extent).toFixed(2)).join(' ');
  let grid='';
- for(let j=0;j<=10;j++)grid+=`<path d="M${40+j*50} 15v180" stroke="#d9e5ed"/><text x="${40+j*50}" y="220" text-anchor="middle">${j}</text>`;
- for(let j=-1;j<=1;j++)grid+=`<path d="M40 ${105-90*j}h500" stroke="#ccdce8"/><text x="30" y="${110-90*j}" text-anchor="end">${extent*j}</text>`;
- el('wave').innerHTML=grid+`<polyline points="${path}" fill="none" stroke="#1268ae" stroke-width="2.2"/>`;
+ for(let j=0;j<=10;j++)grid+=`<path d="M${40+j*step} 15v180" stroke="#d9e5ed"/><text x="${40+j*step}" y="220" text-anchor="middle">${j}</text>`;
+ for(let j=-1;j<=1;j++)grid+=`<path d="M40 ${105-90*j}h${step*10}" stroke="#ccdce8"/><text x="30" y="${110-90*j}" text-anchor="end">${extent*j}</text>`;
+ el('wave').innerHTML=grid+`<defs><linearGradient id="pulse"><stop stop-color="#0071e3"/><stop offset="1" stop-color="#923de6"/></linearGradient></defs><polyline points="${path}" fill="none" stroke="url(#pulse)" vector-effect="non-scaling-stroke" stroke-width="2.5"/>`;
 }
 const fmt=n=>n.toFixed(3);
 function render(){
@@ -147,5 +203,6 @@ function scatter(){
 el('sample').onchange=wave;
 el('target').onchange=scatter;
 for(const id of ['seed','ci','refs'])el(id).onchange=render;
+new ResizeObserver(wave).observe(el("wave"));
 wave();render();scatter();show(0);
 </script></html>
