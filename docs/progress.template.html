@@ -92,32 +92,43 @@ select{max-width:100%}
 section:not([hidden]){animation:appear .4s ease-out}
 @keyframes appear{from{opacity:.3;transform:translateY(8px)}}
 }
+.seedtable{border-collapse:collapse;width:100%;margin:16px 0 24px}
+.seedtable td,.seedtable th{padding:12px 3px;border-bottom:1px solid #e5e5e7;text-align:right}
+.seedtable th:first-child{text-align:left}
+.seedtable thead{color:#626267}
+.seedtable tr:last-child td{font-weight:650}
+#repeatSummary{background:#f5f5f7;padding:18px;border-radius:16px}
+@media(max-width:680px){
+nav{gap:0;justify-content:center}
+nav button{padding:6px 5px;font-size:12px}
+.seedtable{font-size:12px}
+}
 </style>
 <header><strong>DNA-PPG</strong><nav aria-label="报告章节">
-<button>研究概览</button><button>模型表现</button><button>组件消融</button><button>预测散点</button>
+<button>研究概览</button><button>模型表现</button><button>组件消融</button><button>预测散点</button><button>种子验证</button>
 </nav></header>
 <main>
 <section style="padding-top:0">
 <div class="hero">
-<div><em>DNA-PPG 复现报告 · 第七阶段</em>
-<h1>同一模型，<span>不同收益。</span></h1>
-<p>在生理对齐的基础上加入形态学习和联合调度后，PPG-BP 收缩压误差降低了 <b style="color:var(--blue)">1.64 mmHg</b>，DaLiA 心率误差却增加了 <b style="color:var(--red)">1.07 bpm</b>。选择模型时，需要分别考察目标任务。</p>
-<button onclick="show(2)">查看配对实验 →</button></div>
+<div><em>DNA-PPG 复现报告 · 第八阶段</em>
+<h1>同一改动，<span>不同收益。</span></h1>
+<p>三次学生预训练中，加入形态学习和联合调度后，PPG-BP 收缩压误差平均降低 <b style="color:var(--blue)">0.97 mmHg</b>，DaLiA 心率误差平均增加 <b style="color:var(--red)">1.56 bpm</b>。两个任务在三个种子下都呈现这一差异。</p>
+<button onclick="show(4)">查看多种子验证 →</button></div>
 <figure><div class="flex"><b>VitalDB 实测 PPG</b><select id="sample" aria-label="波形样本"><option>受试者 A</option><option>受试者 B</option></select></div>
 <svg id="wave" preserveAspectRatio="none" viewBox="0 0 560 235" role="img" aria-label="10 秒标准化脉搏波"></svg>
 <figcaption>横轴为时间（秒），纵轴为标准化幅值。采样率 125 Hz，每段 1,250 点。</figcaption></figure></div>
-<div class="stats"><div><b>200,673</b>5C 预训练及留出片段</div><div><b>4 / 7</b>下游数据集 / 任务</div><div><b>14 + 3</b>受控模型与外部参照</div><div><b>105</b>跨任务配对比较</div></div>
+<div class="stats"><div><b>200,673</b>5C 预训练及留出片段</div><div><b>4 / 7</b>下游数据集 / 任务</div><div><b>14 + 3</b>受控模型与外部参照</div><div><b>3 × 3</b>预训练种子 × 下游划分</div></div>
 <br><h2>复现进展</h2>
 <article><h3>阶段 1–4　从官方权重到双邻域对齐</h3><p>已完成工程初始化、ResNet-1D 重建和官方权重加载。8 组主干数值对照的最大绝对误差为 0。在 PPG-BP 上建立按受试者划分的回归基线，比较特征层和预处理方法。随后实现正样本采样、增强、InfoNCE、TF-C、TF-Soft、Morph-SSL、Phys-Align 和动态联合优化。</p></article>
 <article><h3>阶段 5　扩大训练集后，两个心率任务的结果出现分化</h3><p>先训练 TF-C 教师，再训练 DNA-PPG 学生。VitalDB 从 98 人的 100,468 段扩至 195 人的 200,673 段，固定留出 19 人。学生模型有效秩从 10.52 升至 16.37。DaLiA 心率 MAE 从 9.86 降至 8.54 bpm，PPG-BP 心率 MAE 从 4.33 升至 4.70 bpm。扩容也增加了优化步数，无法单独归因于样本量。</p></article>
 <article><h3>阶段 6–7　四个数据集上的迁移与消融</h3><p>官方权重在四项回归任务上均优于 14 个受控模型。血氧尺度回退和自适应加权分别让 Full 的 DaLiA 心率 MAE 降低 0.443 和 0.283 bpm，仍未超过仅做生理对齐的 S3。情绪分类样本较少，尚无稳定收益。</p>
-<p><b>下一步</b>　优先用多个预训练种子重跑 S3、S4 和 Full，验证结果能否重复。目前仅用一个预训练种子。MESA、SDB 和 VitalVideos 尚未取得，结论仅覆盖已验证的数据集。</p></article>
+</article><article><h3>阶段 8　学生预训练稳定性</h3><p>固定教师，在种子 42、142 和 242 下对比 S3、S4 和 Full。Full 在三项 PPG-BP 任务上平均误差最低，S3 在 DaLiA 上最低。S4 的收缩压改善在两个种子下的区间包含零，改善幅度仍有不确定性。<button onclick="show(4)">查看种子验证 →</button></p><p>MESA、SDB 和 VitalVideos 尚未取得，结论仅覆盖已验证的数据集。</p></article>
 </section>
-<section hidden><em>01　/　PERFORMANCE</em><h2>不同模型在同一任务上的表现</h2>
+<section hidden><em>01　/　第七阶段 · 模型表现</em><h2>不同模型在同一任务上的表现</h2>
 <div class="controls"><select class="task" aria-label="排名任务"></select><select id="seed" aria-label="下游划分"><option value="mean">三轮均值 ± 标准差</option><option>seed42</option><option>seed43</option><option>seed44</option></select><label><input type="checkbox" checked id="refs"> 显示外部参照</label></div>
 <p id="info"></p><div id="bars"></div><small>蓝色为受控模型，灰色为外部参照。条长从零起算，按当前指标从优到劣排序。名次不代表差异具有统计显著性。</small>
 </section>
-<section hidden><em>02　/　ABLATION</em><h2>加入组件后，结果改善了多少？</h2>
+<section hidden><em>02　/　第七阶段 · 组件消融</em><h2>加入组件后，结果改善了多少？</h2>
 <div class="controls"><select class="task" aria-label="消融任务"></select><select id="ci" aria-label="区间类型"><option>95% 同时区间</option><option>95% 单项区间</option></select></div>
 <p id="explain"></p><div id="forest"></div>
 <small>左列为新模型与对照，右列为增益和区间。竖线表示零增益，蓝色表示改善，红色表示退步，灰色表示区间包含零。每个任务用 10,000 次配对 Bootstrap，按人重采样，PPG-BP 按重复波形关联组重采样。同时区间覆盖单个任务内的 15 项比较。</small>
@@ -127,9 +138,19 @@ section:not([hidden]){animation:appear .4s ease-out}
 <h3 id="error" style="margin-top:22px"></h3><p>每个蓝点代表一位受试者，纵坐标取三轮折外预测的平均值。红色虚线表示预测等于实测，线上方为高估，下方为低估。将鼠标移到点上可查看具体数值。</p><p>图中共 219 人。上方 MAE 先按每轮预测计算，再对三轮取平均，因此与散点到虚线的平均纵向距离可能不同。</p></div>
 <figure><svg viewBox="0 0 470 460" id="scatter" role="img" aria-label="实测值与预测值散点"></svg></figure></div>
 </section>
+<section hidden><em>04　/　STUDENT PRETRAINING</em>
+<h2>换一个预训练种子，结论还成立吗？</h2>
+<div class="controls"><select class="task" aria-label="种子验证任务"></select>
+<select id="pair" aria-label="模型对比"><option>S4 vs S3</option><option>Full vs S4</option><option>Full vs S3</option></select></div>
+<p id="repeatSummary" aria-live="polite"></p>
+<h3 id="metricTitle"></h3>
+<table class="seedtable"><thead><tr><th>预训练种子</th><th>S3</th><th>S4</th><th>Full</th><th>增益</th></tr></thead><tbody id="seedBody"></tbody></table>
+<p>每个数值为下游划分 42、43、44 三轮的均值。蓝色正值表示第一个模型改善，红色负值表示退步。标准差反映三次学生预训练之间的波动。</p>
+<small>固定 5B 的 80,625 段训练信号与 TF-C 教师，每次训练 6,290 步。同种子的三个模型共享初始化、采样和增强。仅有三次预训练，改善次数不代表统计显著性。</small>
+</section>
 <details><summary>模型代号与评价方法</summary><p>S1 为 Morph-SSL，S2 加入 TF-Soft。S3 为 Phys-Align，S4 结合形态学习和生理对齐。Full 含全部组件。A、B、C 分别代表血氧尺度回退、全零行修复、自适应加权。random、official 和 5C 分别为随机初始化、官方权重和扩容模型。</p>
-<p>14 个受控模型使用相同的 5B 数据和种子 42，训练 10 轮共 6,290 步。冻结 512 维编码器，在各目标域用种子 42、43、44 做三轮分组五折验证。回归通过内层四折选择 Ridge 正则项，分类采用逻辑回归。各任务均用目标域训练折标签拟合预测头。</p></details>
-<footer>DNA-PPG　·　阶段 7 离线报告　｜　数据来自 docs/results/stage7、VitalDB 5B 诊断样本与 5C 折外预测。含个体级数据，仅供本地分析。</footer>
+<p>第七阶段的 14 个受控模型使用相同的 5B 数据和种子 42，训练 10 轮共 6,290 步。冻结 512 维编码器，在各目标域用种子 42、43、44 做三轮分组五折验证。回归通过内层四折选择 Ridge 正则项，分类采用逻辑回归。各任务均用目标域训练折标签拟合预测头。</p></details>
+<footer>DNA-PPG　·　阶段 8 离线报告　｜　数据来自 docs/results/stage7 与 stage8、VitalDB 5B 诊断样本与 5C 折外预测。含个体级数据，仅供本地分析。</footer>
 </main>
 <script>
 const data=__DATA__;
@@ -165,7 +186,27 @@ function wave(){
  el('wave').innerHTML=grid+`<defs><linearGradient id="pulse"><stop stop-color="#0071e3"/><stop offset="1" stop-color="#923de6"/></linearGradient></defs><polyline points="${path}" fill="none" stroke="url(#pulse)" vector-effect="non-scaling-stroke" stroke-width="2.5"/>`;
 }
 const fmt=n=>n.toFixed(3);
+function repeats(){
+ const [ds,t,,unit]=tasks[menus[0].selectedIndex];
+ const [a,b]=el('pair').value.split(' vs ');
+ const match=r=>r.dataset===ds&&r.task===t;
+ const pair=data.pairs.find(r=>match(r)&&r.new===a&&r.base===b);
+ const scores=data.repeats.filter(match);
+ const gain=v=>`<td style="color:${v>0?'var(--blue)':v<0?'var(--red)':'inherit'}">${v>0?'+':''}${fmt(v)}</td>`;
+ const metric=unit?'MAE（'+unit+'），越低越好':'AUROC，越高越好';
+ el('metricTitle').textContent=metric;
+ el('repeatSummary').textContent=a+' 相比 '+b+' 在 3 次预训练中改善了 '+pair.positive_runs+' 次。平均增益为 '+fmt(pair.mean_gain)+' '+unit+'，标准差为 '+fmt(pair.training_sd)+' '+unit+'。';
+ el('seedBody').innerHTML=[42,142,242,0].map(seed=>{
+ const cells=['S3','S4','Full'].map(model=>{
+ const rows=scores.filter(r=>r.model===model&&(!seed||r.pretrain===seed));
+ return '<td>'+fmt(rows.reduce((v,r)=>v+r.mean,0)/rows.length)+'</td>';
+ }).join('');
+ return '<tr><th>'+(seed||'均值')+'</th>'+cells+gain(seed?pair['gain_'+seed]:pair.mean_gain)+'</tr>';
+ }).join('');
+}
+el('pair').onchange=repeats;
 function render(){
+ repeats();
  const [ds,t,,unit]=tasks[menus[0].selectedIndex];
  const match=r=>r.dataset===ds&&r.task===t;
  const external=r=>['5C','official','random'].includes(r.model);

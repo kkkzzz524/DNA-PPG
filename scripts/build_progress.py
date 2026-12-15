@@ -41,10 +41,22 @@ def build() -> Path:
             raise ValueError(f"Unexpected prediction coverage for {task}")
         points[task] = rows[["truth", "prediction"]].mean().round(3).values.tolist()
 
+    repeats = pd.read_csv(ROOT / "docs/results/stage8/metrics.csv")
+    pairs = pd.read_csv(ROOT / "docs/results/stage8/contrasts.csv")
+    if (
+        len(repeats) != 63
+        or len(pairs) != 21
+        or repeats.duplicated(["dataset", "task", "model", "pretrain"]).any()
+        or pairs.duplicated(["dataset", "task", "new", "base"]).any()
+    ):
+        raise ValueError("Incomplete or duplicated stage 8 results")
+
     payload = json.dumps(
         {
             "scores": scores.drop(columns="person_mae").to_dict("records"),
             "effects": effects.to_dict("records"),
+            "repeats": repeats.drop(columns="person_mae").to_dict("records"),
+            "pairs": pairs.to_dict("records"),
             "waves": waves.tolist(),
             "points": points,
         },
