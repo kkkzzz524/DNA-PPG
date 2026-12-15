@@ -158,3 +158,7 @@ if ($LASTEXITCODE -ne 0) { throw "Evaluation incomplete" }
 [窗口汇总](docs/results/stage6/dalia.csv) · [逐轮记录](docs/results/stage6/dalia_scores.csv) · [受试者等权分析](docs/results/stage6/dalia_participants.csv) · [更新后的腕带图](docs/results/stage6/wrist.png)
 
 当前完成 PPG-BP、PPG-DaLiA、WESAD 和 ECSMP。原始波形、逐窗预测及权重仅保存在本地。
+
+### 第七阶段 · 跨数据集消融
+
+在项目根目录设置 `$env:PYTHONPATH="src"`，执行 `.venv/Scripts/python -m scripts.stage7`。依赖完整的 5B 权重、训练清单和第六阶段本地输入与折外预测。五组原始消融加三种改进各自的 S3、S4、Full 共 14 个检查点，冻结编码器，在 WESAD、ECSMP、DaLiA 上重新提取特征和训练下游模型。逐项检查权重哈希、训练条件、采样摘要、受试者分组、折及标签。Full 与第六阶段 5B 逐条比对，绝对容差 10⁻⁶。每组结果写入 outputs/stage7，完整文件可续用。PPG-BP 沿用此前同一批检查点的折外预测。
