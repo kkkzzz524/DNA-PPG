@@ -198,3 +198,5 @@ S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高
 执行 `.venv/Scripts/python -m scripts.stage8_report` 汇总完整的 3 × 3 × 7 组指标及配对比较。脚本检查模型摘要与 90 条训练轮次记录，输出到 `docs/results/stage8`。`training_sd` 是三个预训练种子各自三轮均值的样本标准差，`split_sd` 是每个编码器在三轮下游划分上的标准差再取平均。
 
 下游评估现在可按单个已完成的编码器缓存 DaLiA 折外预测，完整评估仍会核对权重 SHA-256、标签、行号和划分。该优化允许较耗时的逐窗回归与后续训练并行。
+
+[第八阶段报告](docs/stage8.md) · [配对增益图](docs/results/stage8/gains.png) · [三种子结果](docs/results/stage8/contrasts.csv)。六次新增预训练及四个数据集的复核均已完成。S4 相比 S3 的收缩压 MAE 平均下降 0.974 mmHg，DaLiA 心率 MAE 平均上升 1.555 bpm。两项各九种组合方向一致，收缩压有两个预训练种子的同时区间包含零。57 项测试、Ruff 和 mypy 均通过。
