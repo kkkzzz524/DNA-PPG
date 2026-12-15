@@ -168,3 +168,11 @@ if ($LASTEXITCODE -ne 0) { throw "Evaluation incomplete" }
 运行 `.venv/Scripts/python -m scripts.stage7_stats`。纳入 14 个受控检查点及随机、官方、5C 三个外部参照。七项任务分别计算三轮折外 MAE 或 AUROC，不混合单位。比较 S4−S3、S2−S1、Full−S4、S4−S1、Full−S2、Full−S1 及 A/B/C 各自对 S3、S4、Full 原版的变化。增益均为正值更好。
 
 每个任务整组配对重采样 10,000 次，PPG-BP 使用重复波形关联组，其他数据使用受试者，三轮和所有模型共用抽样权重。输出单项百分位区间和按任务对 15 个对比使用最大标准化偏差构造的近似同时区间，不作跨任务联合校正。分类直接计算加权正负样本对，平分并列，任一轮缺类的抽样剔除。53 项测试通过。
+
+#### 第七阶段结果与图表
+
+运行 `.venv/Scripts/python -m scripts.stage7_plot` 从汇总 CSV 绘图。完成 4 个数据集、7 项任务、14 个受控模型及 3 个外部参照，汇总 3,343,033 条折外记录（含复用记录），119 个模型任务组合、105 个配对比较。仅提交汇总数据、校验清单与图表。
+
+[性能矩阵](docs/results/stage7/performance.png) · [配对效应](docs/results/stage7/effects.png) · [各轮指标](docs/results/stage7/summary.csv) · [增益与区间](docs/results/stage7/effects.csv) · [检查点摘要](docs/results/stage7/audit.json)
+
+S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高 1.07 bpm。加入形态分支及联合调度的效果依赖任务。
