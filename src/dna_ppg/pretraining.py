@@ -144,13 +144,27 @@ class Student(nn.Module):
         step: int,
         total: int,
         seed: int,
+        *,
+        mode: str = "original",
+        mad_fallback: Tensor | None = None,
     ) -> Losses:
         device = self.encoder.dense.weight.device
         a, b = views(raw, self.cfg, seed)
         z = self.head(self.encoder(a.to(device))[0])
         p = z if a is b else self.encoder(b.to(device))[0]
         v = None if teacher is None else teacher.features(raw.to(device))
-        return objective(z, p, ids.to(device), y.to(device), v, self.cfg, step, total)
+        return objective(
+            z,
+            p,
+            ids.to(device),
+            y.to(device),
+            v,
+            self.cfg,
+            step,
+            total,
+            mode=mode,
+            mad_fallback=mad_fallback,
+        )
 
 
 def train_step(

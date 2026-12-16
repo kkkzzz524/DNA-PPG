@@ -1,0 +1,87 @@
+{
+  "kind": "isolated step checks, no trained model",
+  "meta": {
+    "profile": {
+      "profile": "paper",
+      "threshold": 0.5,
+      "beta": 0.05,
+      "gamma": 1.0,
+      "epochs": 10,
+      "batch_size": 256,
+      "temperature_morph": 0.1,
+      "temperature_phys": 0.1,
+      "phys_max": 0.7,
+      "phys_schedule": "linear",
+      "ramp_fraction": 1.0
+    },
+    "data": "ea2f774bd1ca646c99d82640a70b15c0985a28c4528baea99a4273e26a2b602d",
+    "teacher": "88a5b059caa7ed8a4b54479a78a396fdad51df7cd0edf8ea021fcb78d48a63e5",
+    "train": 180830,
+    "held": 19843,
+    "train_subjects": 176,
+    "batches": 706,
+    "total": 7060,
+    "seed": 42,
+    "mode": "normalized",
+    "fallback": null,
+    "code": {
+      "scripts\\stage9_paper.py": "49a89459baadf0e897b88c50d6fd7b8b5d09529e2097a06ae44db4788432a284",
+      "src\\dna_ppg\\__init__.py": "2b03929f8829235dd5892172992c2b70ca0101278ec7d41cfdc5a2f167a813e5",
+      "src\\dna_ppg\\alignment.py": "dc8f7fc97c3b06e073a63fcbb5d5233e8e6ee38b86a98894eaca01e0e33876da",
+      "src\\dna_ppg\\config.py": "fa48ddda5c5baae5857fe1e451792e44a17ecd16e2c83e8c6b5bcee1472a3a66",
+      "src\\dna_ppg\\models\\__init__.py": "84515b1c8d995b0fe16d19e34ae4b02ca2e1d541be41033af6b056ab8bb30df7",
+      "src\\dna_ppg\\models\\backbones\\__init__.py": "d8bfec34cd9df7f799c121f45902822744462558451125f9420eb75a0550a86b",
+      "src\\dna_ppg\\models\\backbones\\resnet1d.py": "48291ac70b5852b5c9cc1a61380d2b22b8f9dc296b8bb19c06f4982c87031eac",
+      "src\\dna_ppg\\models\\checkpoint.py": "cce0950ac0c61b16d5d587ee301d40a6a1fd4e26e0e8493c5627a4b8c90e18a3",
+      "src\\dna_ppg\\models\\tfc.py": "31b33827f5e6698fc278687a9f79cc67e78eb0a1d74781d30720d125bf0850f1",
+      "src\\dna_ppg\\pretraining.py": "d086478f43b6d12bcd24d3d99fd2d949c03de6fd93c65667773b9d7c90bf3c91",
+      "src\\dna_ppg\\tfc_loss.py": "c16d6af5d92b6e5cde2867d1b1ea291df3a251dcb71a49cb1b9fba6a2c33cf99"
+    },
+    "torch": "2.3.1+cu121",
+    "device": "cuda"
+  },
+  "records": [
+    {
+      "step": 0,
+      "lr": 0.0,
+      "alpha": 0.0,
+      "loss": 6.2537078857421875,
+      "morph": 6.2537078857421875,
+      "phys": 6.565830230712891,
+      "grad_norm": 16.127574920654297,
+      "batch_digest": "1e6d50d3644107e986f8df8d87093c30ce81dfc27ddc020d72d1a1f239d47dd7",
+      "peak_mib": 1761.494140625,
+      "subjects": 128,
+      "max_mass_error": 1.1920928955078125e-07,
+      "peak_gt_099": 18
+    },
+    {
+      "step": 3530,
+      "lr": 0.0005411790961059249,
+      "alpha": 0.35004958209378095,
+      "loss": 6.294534206390381,
+      "morph": 6.13905143737793,
+      "phys": 6.583224296569824,
+      "grad_norm": 13.30074691772461,
+      "batch_digest": "5270173cfabad07dd1243f5be8049b918e1a35dbebbe5443a031c5c070ce87fc",
+      "peak_mib": 1772.8984375,
+      "subjects": 128,
+      "max_mass_error": 1.1920928955078125e-07,
+      "peak_gt_099": 22
+    },
+    {
+      "step": 7059,
+      "lr": 0.0,
+      "alpha": 0.7,
+      "loss": 6.479740142822266,
+      "morph": 6.224033355712891,
+      "phys": 6.589329242706299,
+      "grad_norm": 13.634116172790527,
+      "batch_digest": "451978f378b35b3c62f887ef412ed1eb0891812118ec60a4666f7a4cd2203016",
+      "peak_mib": 1772.8984375,
+      "subjects": 128,
+      "max_mass_error": 5.960464477539063e-08,
+      "peak_gt_099": 23
+    }
+  ]
+}
