@@ -206,3 +206,7 @@ S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高
 ### 2026-12-16　独立复现审计
 
 [审计报告](reproduction_audit/09_final_reproduction_report.md) · [复核数据](reproduction_audit/tables/comparison.csv) · [问题清单](reproduction_audit/08_issues_and_solutions.md)。按审计分级为 Stage 5，已完成缩减规模的独立预训练并覆盖四个数据集七项任务。项目内部阶段编号与审计分级相互独立。运行 `.venv/Scripts/python reproduction_audit/render.py` 生成本地交互报告。
+
+### 对话与版本记录
+
+[项目上下文和修改索引](PROJECT_CONTEXT.md) 按阶段汇总复现决定、实测结论和未完成事项。后续项目对话按 [协作规则](AGENTS.md) 持续追加。

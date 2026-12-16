@@ -1,0 +1,90 @@
+# DNA-PPG 对话摘要与修改记录
+
+用于换对话后接续工作。本文件记录用户要求、项目决定、验证结果和具体修改。最近的工作在文末，项目研究阶段和审计 Stage 是两套尺度。
+
+## 接续要点
+
+- 目标为复现 IJCAI 2026《DNA-PPG: A Foundation Model for Photoplethysmography via Dual Neighborhood Alignment》。原文在工作区的 `毕设文献/DNA-PPG_IJCAI2026.pdf`。先看原文，再核对 [官方版本](https://github.com/yyzyyz001/DNA-PPG/tree/ef11407214d0f8b2c61607f781a976d0e98426ea)，差异并列记录。
+- 在 [项目分支 reproduction](https://github.com/kkkzzz524/DNA-PPG/tree/reproduction) 工作。每步改进单独提交，更新 README、此文件并推送。开源下载优先清华或阿里云可用镜像，保留来源及完整性校验。尚无 MESA、SDB、VitalVideos 授权数据。不得把缺项当成实测。
+- Windows PowerShell 进入 dna-ppg，设置 `$env:PYTHONPATH="src;."`，使用 `.venv/Scripts/python -m pytest -q`、`.venv/Scripts/ruff check src scripts tests`、`.venv/Scripts/python -m mypy`。本机 RTX 4070 SUPER 12 GB，PyTorch 2.3.1+cu121。原始数据、个体预测、权重和含个体图像的网页仅保留本地。
+- 研究汇报使用 `../output/DNA-PPG-progress.html`，审计入口为 `reproduction_audit/index.html`。已弃用并清理 PPT。离线页面生成方法见 README 和 [审计目录](reproduction_audit/README.md)。
+- 本轮用户明确选择先做数值修复、论文训练路径和轻量验证，暂不长训。显式获准后再开展耗时训练、大型依赖安装或数据下载。只保存新实验，保留历史权重、5B/5C 及审计原始结论。
+
+## 关键结论和证据
+
+[审计](reproduction_audit/09_final_reproduction_report.md) 截止 36fc883，审计分级 Stage 5，综合 57.18/100。覆盖 4/6 个下游集、7/10 项任务，尚缺图 3–4 对照与表 3 七个同协议基线。该分数只针对当时版本，新增代码需另验收。
+5C 是 5B 的扩容，不能叠加计数。5B 为 98 人 100,468 段，5C 为 195 人 200,673 段，其中 176 人 180,830 段训练，19 人 19,843 段留出。TF-C 教师 4 轮后冻结，DNA-PPG 学生 10 轮。历史运行选 official、批 128，和论文计算路径有差异。
+
+|5C 主任务|论文|自主 5C|
+|---|---:|---:|
+|PPG-BP 收缩压 / 舒张压 MAE|11.92 / 6.62|15.515 / 8.860|
+|PPG-BP / DaLiA 心率 MAE|3.90 / 13.87|4.703 / 8.535|
+|WESAD 效价 / 唤醒 AUROC|0.737 / 0.602|0.511 / 0.401|
+|ECSMP TMD AUROC|0.665|0.366|
+
+详细区间、官方权重与随机参照见 [comparison.csv](reproduction_audit/tables/comparison.csv)。仅 DaLiA 达到数值 S，协议仍不同。5C 首轮回放 12,855 / 180,736 个生理目标行全零。教师选择与诊断池交集 246 段。WESAD 现用 30%/70% 分位，ECSMP 使用训练折中位数，有待统一。
+
+## 早期对话与基线
+
+早期阶段合并于 `8e644ce`，不虚构此前的逐轮提交。各次主要请求及对应改动如下。
+
+|顺序|请求与落地文件|
+|---|---|
+|规划、阶段 1|确定分阶段复现，建立独立包、uv.lock、reference.json、scripts/restore.ps1 和 verify.py，固定官方源码与权重。|
+|阶段 2|实现 models/backbones/resnet1d.py 与 checkpoint.py，compare_resnet.py 对齐 18 个块及两个输出，参数 4,993,024。|
+|阶段 3|ppgbp.py 完成 219 人 657 段的预处理、特征聚合和 Ridge。sensitivity.py 补充多种子、Dense/Pooling、预处理策略与嵌套分组验证。|
+|阶段 4|alignment.py、pretraining.py、models/tfc.py 及 check_alignment.py 核对公式 1–8、两类实现、增强、正对与梯度。|
+|阶段 5A|按先教师后学生的决定，prepare_vital.py、train_teacher.py、train_dna.py 跑通 12 人 3,909 段先导训练。|
+|阶段 5B|build_5b.py、train_5b.py、evaluate_5b.py 完成十万段预训练、表征诊断和随机、官模、自训对照。|
+|表 4 与补充|ablate_5b.py、score_ablation.py 跑 S1、S2、S3、S4、Full。audit_targets.py 定位生理目标下溢，spo_fallback.py 验证变体 A。形成阶段图表和报告。|
+|版本管理|用户指定 GitHub 仓库，要求每步改进更新 README、Git 和 GitHub。缺少获准数据时先推进可取得的数据集。|
+
+## 逐次修改索引
+
+以下为审计结束前全部后续提交，按提交先后排列。可运行 `git show --stat 提交号` 查完整文件清单。
+
+|提交|具体改动|
+|---|---|
+|53076a2|alignment.py、phys_variants.py 与测试新增 B，仅修复全零行，保留活跃行。|
+|86ca6b6|发布 B 的配对结果及不确定性。|
+|b915d3a|新增 C，自适应加权与稳健归一化测试。|
+|7eee2a3|发布 C 与原五组对比。|
+|450963c|5C 扩容、保留 5B 留出身份、隔离训练产物。|
+|a0eff31|保存扩容队列检查与教师检索结果。|
+|92fa2e6|plot_expansion.py 及扩容对比，固定诊断池与 PPG-BP 折。|
+|0969930|fetch_wrist.py、wrist_data.py、wrist_eval.py 加入源校验及按人评估。|
+|517830e|plot_wrist.py 与 ECSMP 纳排、腕部分类结果。|
+|14bbc7d|按用户要求记录进度并暂停，保留 DaLiA 获取状态。|
+|593e282|恢复推进，增加清华、阿里云镜像优先规则和版本检查。|
+|a6192a4|audit_dalia.py 校验折号与按人等权指标。|
+|27bbc66|完成 DaLiA 15 人 64,697 窗并发布心率结果。|
+|2d51fd3|stage7.py 校验权重、批次与四个目标域的匹配。|
+|21f1d4d|stage7_stats.py 实现按人配对 Bootstrap 与任务内同时区间。|
+|b272fa8|stage7_plot.py 发布 119 组指标和 105 项对比。|
+|f3912a1|stage7_rank.py 及 [跨域分析](docs/stage7.md) 解释有效秩与任务排序。|
+|8f31244|前期汇报、真实图版 PPT 按要求删除，build_progress.py 和模板生成离线 HTML。|
+|295bea0|按 Apple 风格调整导航、排版和自适应真实波形。|
+|794283a|stage8_train.py 在 5B 复用 42，新增 142、242，固定教师并重训 S3、S4、Full。|
+|7c6430f|stage8_eval.py 逐行匹配四集，复核种子 42 基线。|
+|3cad538|stage8_report.py 分离学生预训练波动与下游划分波动。|
+|7d29b66|允许 DaLiA 单编码器预测缓存与训练并行。|
+|7fb5f8e|[第八阶段](docs/stage8.md) 新增六次训练。S4 比 S3 的收缩压误差平均降 0.974 mmHg，DaLiA 心率误差升 1.555 bpm。|
+|36fc883|HTML 增加种子对比视图。|
+|489e0b4|独立审计，九份报告、八组图、检查点及分类与回归回放。57 项测试通过。详见 [审计问题清单](reproduction_audit/08_issues_and_solutions.md)。|
+
+## 按序待办
+
+1. 数值稳定性修复及真实目标回放。
+2. 新增与历史 official 隔离的论文训练路径，做轻量验证。
+3. 获准后分离投影头、单正样本和线性 α 的影响。
+4. 核对 WESAD 和 ECSMP 标签规则并与旧结果并列。
+5. 评估真实批量 256、模型容量和 α 敏感性。
+6. 依次补齐手工、TF-C、SimCLR、BYOL、Chronos、MOMENT、PaPaGei-S 与授权数据。
+
+## 会话记录
+
+### 2026-12-16　建立项目记忆并启动第九阶段
+
+- 要求将过往对话压缩为可追踪的 Markdown，此后每次项目对话持续维护并同步 GitHub。
+- 本次先建立 PROJECT_CONTEXT.md 与 AGENTS.md，添加 README 入口，并据仓库历史回溯至 489e0b4。原始对话和临时文件未上传。
+- 本轮资源范围为轻量验证。后续修改按实际结果追加。
