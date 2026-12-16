@@ -57,17 +57,39 @@ def info_nce(z: Tensor, ids: Tensor, tau: float = 0.1) -> Tensor:
 
 
 @torch.no_grad()
+def training_scales(y: Tensor) -> Tensor:
+    """Population SD of valid training labels only, ordered MBP, HR, SpO2."""
+    if y.ndim != 2 or y.size(1) != 5 or not y.is_floating_point():
+        raise ValueError("Expected floating point [N,5] labels")
+    scales = []
+    for k in (1, 3, 4):
+        col = y[:, k].double()
+        valid = col[torch.isfinite(col) & (col != -1)]
+        s = valid.std(correction=0) if len(valid) else col.new_zeros(())
+        # Constant or absent columns have no observable spread.
+        scales.append(torch.where(s > 1e-6, s, torch.ones_like(s)))
+    return torch.stack(scales)
+
+
+@torch.no_grad()
 def phys_target(
     y: Tensor,
     cfg: TrainingConfig,
     *,
     mode: str = "original",
     spo_scale: float | None = None,
+    mad_fallback: Tensor | None = None,
 ) -> Tensor:
     """[DBP, MBP, SBP, HR, SpO2]. NaN and -1 mark missing values."""
     if y.ndim != 2 or y.size(1) != 5 or len(y) < 2:
         raise ValueError("Expected [B,5] physiological labels")
+    if mad_fallback is not None and mode != "normalized":
+        raise ValueError("MAD fallback requires normalized mode")
     x = y[:, [1, 3, 4]]
+    if mode == "normalized":
+        if not x.is_floating_point():
+            raise ValueError("Expected floating point labels")
+        x = x.double()
     valid = torch.isfinite(x) & (x != -1)
     if not valid.any(1).all():
         raise ValueError("Filter all-missing subjects before sampling")
@@ -81,6 +103,27 @@ def phys_target(
     masked = x.masked_fill(~valid, torch.nan)
     centered = masked - median(masked)
     scale = median(centered.abs()) * (1.4826 if official else 1.0)
+    if mode == "normalized":
+        if spo_scale is not None:
+            raise ValueError("Use mad_fallback for normalized mode")
+        if mad_fallback is not None:
+            replacements = mad_fallback.to(x)
+            if (
+                replacements.shape != (3,)
+                or not (torch.isfinite(replacements) & (replacements > 0)).all()
+            ):
+                raise ValueError("Invalid training scales")
+            scale = torch.where(scale > 1e-6, scale, replacements)
+        standardized = (centered / scale.clamp_min(1e-6)).masked_fill(~valid, 0)
+        absent = (~valid).double()
+        # Eq. 7 in log space. Preserve the four missing-label cases.
+        distance = (
+            (standardized[:, None] - standardized[None]).square()
+            + absent[:, None]
+            + absent[None]
+        ).mean(-1)
+        logits = -distance / (2 * cfg.gamma**2)
+        return logits.fill_diagonal_(-torch.inf).softmax(1).to(y.dtype)
     if mode not in ("original", "stable", "adaptive") or (
         mode != "original" and (not official or spo_scale is not None)
     ):
@@ -171,6 +214,7 @@ def objective(
     *,
     mode: str = "original",
     spo_scale: float | None = None,
+    mad_fallback: Tensor | None = None,
 ) -> Losses:
     if len(y) != len(z) or len(ids) != len(z) or z.shape != phys_z.shape:
         raise ValueError("Batch mismatch")
@@ -182,7 +226,7 @@ def objective(
     else:
         logits = log_prob(z, cfg.temperature_morph)
     morph = -(target * logits).sum(1).mean()
-    p = phys_target(y, cfg, mode=mode, spo_scale=spo_scale)
+    p = phys_target(y, cfg, mode=mode, spo_scale=spo_scale, mad_fallback=mad_fallback)
     keep = p.sum(1) > 0
     if not keep.any():
         raise ValueError("No physiological neighbors")
