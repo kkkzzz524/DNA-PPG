@@ -202,3 +202,7 @@ S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高
 [第八阶段报告](docs/stage8.md) · [配对增益图](docs/results/stage8/gains.png) · [三种子结果](docs/results/stage8/contrasts.csv)。六次新增预训练及四个数据集的复核均已完成。S4 相比 S3 的收缩压 MAE 平均下降 0.974 mmHg，DaLiA 心率 MAE 平均上升 1.555 bpm。两项各九种组合方向一致，收缩压有两个预训练种子的同时区间包含零。57 项测试、Ruff 和 mypy 均通过。
 
 离线报告新增“种子验证”视图。`scripts.build_progress` 读取 `docs/results/stage8/metrics.csv` 和 `contrasts.csv`，支持七项任务、三组对照和逐种子分数。模型表现及组件消融视图保留第七阶段的单种子口径。已通过 Edge 桌面与移动宽度交互检查。
+
+### 2026-12-16　独立复现审计
+
+[审计报告](reproduction_audit/09_final_reproduction_report.md) · [复核数据](reproduction_audit/tables/comparison.csv) · [问题清单](reproduction_audit/08_issues_and_solutions.md)。按审计分级为 Stage 5，已完成缩减规模的独立预训练并覆盖四个数据集七项任务。项目内部阶段编号与审计分级相互独立。运行 `.venv/Scripts/python reproduction_audit/render.py` 生成本地交互报告。

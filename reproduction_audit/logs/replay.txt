@@ -1,0 +1,15 @@
+wesad (657, 1250) (657, 512) max feature error 0.0
+feature tolerance 1e-5 True
+cache probability error 1.1102230246251565e-16
+OOF probabilities 392 max error 1.1102230246251565e-16
+probability tolerance 1e-5 True
+seconds 1.4867397999987588 peak allocated MiB 127.8740234375
+ecsmp (827, 1250) (827, 512) max feature error 0.0
+feature tolerance 1e-5 True
+cache probability error 1.1102230246251565e-16
+OOF probabilities 195 max error 1.1102230246251565e-16
+probability tolerance 1e-5 True
+seconds 3.7239279999994324 peak allocated MiB 127.8740234375
+dalia (128, 1250) (128, 512) max feature error 0.0
+feature tolerance 1e-5 True
+seconds 3.2738394000007247 peak allocated MiB 127.8740234375

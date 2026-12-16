@@ -1,0 +1,4 @@
+ef11407214d0f8b2c61607f781a976d0e98426ea 266 finite tensors
+2.3.1+cu121 0.18.1+cu121 12.1
+NVIDIA GeForce RTX 4070 SUPER
+CUDA forward and backward passed

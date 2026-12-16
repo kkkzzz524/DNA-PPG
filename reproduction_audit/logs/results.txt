@@ -1,0 +1,23 @@
+11 training histories and final states matched
+ppgbp
+dalia
+wesad
+ecsmp
+ order dataset    task model metric  paper   local  absolute  change  degradation      lo      hi   draws grade
+     0   ppgbp     SBP    5C    MAE 11.920 15.5152    3.5952  3.5952      30.1607 13.9206 17.1574 10000.0     D
+     1   ppgbp     DBP    5C    MAE  6.620  8.8596    2.2396  2.2396      33.8307  7.9894  9.7783 10000.0     D
+     2   ppgbp      HR    5C    MAE  3.900  4.7031    0.8031  0.8031      20.5925  4.2146  5.2179 10000.0     D
+     3   dalia      HR    5C    MAE 13.870  8.5354    5.3346 -5.3346     -38.4615  7.0566 10.4072 10000.0     S
+     4      vv     SBP    5C    NaN 13.630     NaN       NaN     NaN          NaN     NaN     NaN     NaN   N/A
+     5      vv     DBP    5C    NaN  7.030     NaN       NaN     NaN          NaN     NaN     NaN     NaN   N/A
+     6     sdb     AHI    5C    NaN  0.640     NaN       NaN     NaN          NaN     NaN     NaN     NaN   N/A
+     7   wesad valence    5C  AUROC  0.737  0.5108    0.2262 -0.2262      30.6978  0.4214  0.6184 10000.0     D
+     8   wesad arousal    5C  AUROC  0.602  0.4013    0.2007 -0.2007      33.3394  0.2985  0.4907 10000.0     D
+     9   ecsmp     TMD    5C  AUROC  0.665  0.3661    0.2989 -0.2989      44.9501  0.2545  0.4833 10000.0     D
+metric     AUROC       MAE
+model
+S1      0.452639  9.609362
+S2      0.448635  9.631861
+S3      0.434303  9.902385
+S4      0.451300  9.713527
+Full    0.468657  9.577320

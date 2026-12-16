@@ -1,0 +1,31 @@
+extensions {'csv': 1021, 'npz': 207, 'py': 102, 'pt': 63, 'json': 61, 'gz': 60, 'png': 28, 'zip': 18, 'svg': 18, 'pkl': 15, 'md': 15, 'npy': 13, 'html': 5, 'tail': 4, 'headers': 4, 'log': 4, 'gitignore': 2, 'yaml': 2, 'ps1': 1, 'gitattributes': 1, 'toml': 1, 'python-version': 1, 'lock': 1}
+TensorBoard events 0
+files, bytes 2393 37870227261
+5b min median max [[  1.          20.          47.        ]
+ [ 81.40000153  73.         100.        ]
+ [342.         183.19999695 100.        ]] screen flags [480   0   0]
+5c min median max [[  1.   1.  47.]
+ [ 82.  72. 100.]
+ [342. 197. 100.]] screen flags [865   0   0]
+overlap 246
+5B prefix OK; wave sample held False
+pilot {'teacher': '5e773d27e87d926e3aeb4e57ebfe8664475d0a4fdd263f05124c647a16910f7d', 'epochs': 10, 'batch': 64, 'profile': 'official', 'config': {'profile': 'official', 'threshold': 0.5, 'beta': 0.05, 'gamma': 1.0, 'epochs': 50, 'batch_size': 256, 'temperature_morph': 0.1, 'temperature_phys': 0.2, 'phys_max': 0.7, 'phys_schedule': 'cosine', 'ramp_fraction': 0.5}, 'steps': 510}
+5b best teacher epoch 4
+5c best teacher epoch 4
+5b grouped folds 3285 218
+5c grouped folds 3285 218
+dalia {(42, 'HR'): 64697, (43, 'HR'): 64697, (44, 'HR'): 64697}
+wesad {(42, 'arousal'): 68, (42, 'valence'): 68, (43, 'arousal'): 64, (43, 'valence'): 64, (44, 'arousal'): 64, (44, 'valence'): 64}
+fold-specific label changes 0
+ecsmp {(42, 'TMD'): 65, (43, 'TMD'): 65, (44, 'TMD'): 65}
+fold-specific label changes 4
+csv identical docs\results\5c\contrasts.csv True
+csv identical docs\results\5c\geometry.csv True
+csv identical docs\results\5c\summary.csv True
+csv identical docs\results\stage7\effects.csv True
+csv identical docs\results\stage7\geometry.csv True
+csv identical docs\results\stage7\spearman.csv True
+csv identical docs\results\stage7\summary.csv True
+docs/results 7 PNG dpi [170, 175, 180]
+outputs 21 PNG dpi [0, 170, 175, 180, 200]
+figures 8 PNG dpi [300]

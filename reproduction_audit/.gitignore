@@ -1,0 +1,9 @@
+tmp/
+index.html
+logs/files.csv
+logs/features.npy
+logs/folds.csv
+logs/replay_single_thread.txt
+figures/wave.*
+figures/tsne.*
+figures/regression.*
