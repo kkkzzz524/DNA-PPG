@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AuroraBP → 手环 · 跨设备血压验证</title>
+<style>
+*{box-sizing:border-box}body{background:#eff3f6;color:#162f49;margin:0;font:16px/1.75 "Microsoft YaHei",sans-serif}
+main{max-width:1140px;margin:36px auto;padding:0 16px}
+section,header{border-radius:22px;background:white;padding:clamp(18px,4vw,46px);margin:18px 0}
+header{background:#112c46;color:white}h1,h2,h3{line-height:1.35;letter-spacing:-.03em;margin:.35em 0 .7em}
+h1{font-size:clamp(26px,4vw,43px)}h2{font-size:26px}p{margin:.8em 0}small,figcaption{color:#536d84;font-size:14px}
+header small,header p{color:#c0dae7}strong{color:#006c69}header strong{color:#7de2cd;font-size:clamp(27px,4vw,42px)}
+nav{display:flex;gap:20px;flex-wrap:wrap}a{color:#006c69;text-decoration:none;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.grid div{padding:16px 20px;border-radius:14px;background:#1c405e}img{display:block;width:100%;margin:22px 0 10px}
+.scroll{overflow:auto}table{width:100%;font-size:14px;white-space:nowrap;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:10px 12px;border-bottom:1px solid #e1eaef}th{color:#40617a;background:#edf4f7}td:first-child,th:first-child{text-align:left}
+aside{background:#eaf6f4;border-radius:12px;padding:14px 20px;margin-top:18px}
+@media print{main{margin:0;padding:0}section,header{padding:12px}header,.grid div{background:white;color:#142c46}header small,header p,header strong{color:#142c46}nav{display:none}img,table{break-inside:avoid}td,th{font-size:10px;padding:4px}}
+</style>
+<main><header><small>DNA-PPG　 /　跨设备研究　 /　内部分析</small>
+<h1>AuroraBP → 手环血压验证</h1><p>冻结官方编码器，源域十折 Ridge 等权预测。外部测试共 ${people} 人、${n} 条记录，未做目标域校准。</p>
+<div class="grid"><div>收缩压 · 按人等权 MAE<br><strong>$sbp</strong> mmHg</div><div>舒张压 · 按人等权 MAE<br><strong>$dbp</strong> mmHg</div></div>
+</header>
+<section><nav><a href="#summary">主要结果</a><a href="#data">筛选与划分</a><a href="#errors">误差诊断</a><a href="#shift">跨域差异</a><a href="#methods">复核方法</a></nav></section>
+<section id="summary"><small>01　/　外部验证</small><h2>跨设备预测与源域均值基线</h2>
+<p><strong>收缩压</strong>　$sbpnote</p><p><strong>舒张压</strong>　$dbpnote</p>
+<img src="$comparison" alt="各方案按人等权绝对误差与区间">
+<figcaption>图 1　误差越小越好。灰色为源域训练均值，手环基线不使用当地血压。区间按人重采样。</figcaption>
+<h3>主分析与预设对照</h3>$results
+<p>主方案使用 10 秒质控窗中央的 5 秒。同一批记录换成完整 10 秒后，收缩压 / 舒张压的等权 MAE 变化为 <strong>$length mmHg</strong>。这个对照同时改变时长、采样路径和补零比例，无法单独归因于时长。</p>
+<p>按片段中心到血压记录时刻的绝对时间差分组，60 秒内组减去较远组的等权 MAE 为 <strong>$timing mmHg</strong>。两组包含不同的测量记录，同一人可出现在两组，不能据此选定配对阈值。</p>
+<aside>每人先算所有片段的平均绝对误差，再对人取均值。差值为 Ridge 减去源域均值基线，正数表示模型误差更大。测试规模有限，结果只描述本次划分。</aside></section>
+<section id="data"><small>02　/　数据来源</small><h2>从血压读数到独立受试者</h2>
+<p>原批次 ${total} 条读数中有 ${missing} 条未进入试配。已审的 ${audited} 条中，${no_30s_center_within_5min} 条无合适标准源窗，${no_vitalpy_pass} 条未通过通道质量检查，${no_continuous_5s} 条缺连续 5 秒。余下 ${matched} 条中排除 ${short} 条仅有 5 秒、${reused} 条重复组记录，最终保留 ${included} 条。未合并探索性补切，未要求 ECG。</p>
+$splits
+<p>选择智能反转流程输出的单通道波形，沿用试配中的首选合格区间。片段中心与动态血压记录时差上限 300 秒，按标称频率计算。整组剔除相同波形，复查中央裁剪无精确重复。按受试者标识排序后使用 NumPy 默认随机生成器和种子 42 打乱，先留出约 15% 测试，再留出约 15% 验证，余下为训练。</p>
+<p>该批次仍为研究试配。记录时刻对应充气还是测量结束、袖带干扰、时钟偏差和方向规则仍待核实。未纳入的读数及设备缺失可能造成选择偏差。</p></section>
+<section id="errors"><small>03　/　误差诊断</small><h2>预测值与参考血压的一致性</h2>
+$errors
+<p>除相关系数 r 外均为 mmHg。个人均值 MAE 先分别平均同一人的预测和参考值，再求绝对差并按人平均。其余指标逐条计算，ME 为预测减参考，SD 为误差样本标准差。</p>
+<img src="$agreement" alt="手环收缩压和舒张压的一致性散点图与差值图">
+<figcaption>图 2　上图虚线表示预测等于参考。下图红线为平均误差，虚线为平均误差 ±1.96 SD。存在同一人的重复测量，界限仅用于描述，不能解释为独立样本推断或临床合格判断。</figcaption>
+<h3>手环参考血压分层</h3>$bands
+<p>分段只用于观察误差，两端的记录数可能较少。按参考值分层本身可产生回归均值现象，同一受试者可落入多个区间。</p></section>
+<section id="shift"><small>04　/　跨域分析</small><h2>特征位置和误差分布</h2>
+<img src="$shift" alt="误差分布、特征偏移与个体差异"><figcaption>图 3　下左为各维特征均值偏移。下右两条线各自独立排序，横坐标不代表同一人。</figcaption>
+<p>用 AuroraBP 的全体特征标准差作单位，计算手环测试组与源域每维均值差的绝对值。512 维中有 ${drift_n} 维超过 0.5，中位数为 ${median}。这个统计量仅用于事后诊断，特征维度相互相关，不能把维度数量解释成独立显著性检验。</p>
+<p>源域按质量选最佳 5 秒，手环取连续合格窗中间 5 秒。设备、原始滤波、波形方向、选片和人群构成都可能影响特征。两域参考标签与信号的时间关系也可能不同。本次没有单因素随机对照，不能把偏差归因于某一个环节。</p>
+<aside>后续先核对配对时刻和设备处理，再只在手环训练与验证组比较校准和重新训练回归头。保留这次首次测试记录，若根据本次结果改变方案，应另留新受试者作独立确认。</aside></section>
+<section id="methods"><small>05　/　复核方法</small><h2>训练与评价协议</h2>
+<p>AuroraBP 共 ${source_people} 人、${source_n} 段。按原始 8∶1∶1 十折清单，每人只读取一份数据并在测试中出现一次。源域 250 点，手环 100 Hz 中央 500 点先降至 50 Hz。两者再以多相滤波重采样至 125 Hz，逐段 Z-score，左 312 点、右 313 点补零。完整 10 秒直接从 100 Hz 转到 125 Hz。两域均沿用上游处理，不再统一追加带通。此处是跨域适配协议，与论文及官方原始滤波、归一化顺序有差异。</p>
+<p>仅输入 PPG，冻结官方 Dense 512 维编码器。每折训练集拟合特征标准化和 Ridge，按验证集等权 MAE 为两个指标分别从 10⁰ 到 10⁶ 的七档正则强度选优。保留训练集拟合的系数，不追加验证集。源域报告折外预测，手环取十个模型的预测均值。基线取各折训练标签的逐条均值，外部同样做十折平均。两域评估器和人群不同，误差差距不能直接视为设备的净效应。</p>
+<p>固定种子 42，按人有放回抽样 10,000 次，取 2.5% 和 97.5% 分位点。模型与基线使用相同抽样索引。区间只描述给定模型与划分下的受试者抽样波动，未计入重训和多重比较。</p>
+<small>编码器摘要 $sha　·　源域锁定摘要 $frozen　·　原始数据与图表仅供本地研究</small></section></main></html>

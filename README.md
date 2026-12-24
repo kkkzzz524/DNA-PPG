@@ -230,3 +230,5 @@ S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高
 将 `$src` 指向含 fold_assignments.csv 的 AuroraBP 目录。运行 `.venv/Scripts/python -m scripts.transfer_source $src $root`，复核十折受试者清单，冻结官方编码器，逐折在训练集拟合 StandardScaler 和 Ridge，在验证集按受试者等权 MAE 选参，逐人仅计一次折外结果。每折系数、标准化参数和测试预测写入本地 source 目录。
 
 运行 `.venv/Scripts/python -m scripts.transfer_eval $root`。校验切分、源码与模型摘要后，仅在手环测试组执行十折等权预测。比较训练均值基线，按人配对重采样 10,000 次。输出个人等权、个人平均血压误差及逐条统计，含时差和完整窗口对照。
+
+运行 `.venv/Scripts/python -m scripts.transfer_report $root --folder final`，用浏览器查看本地 `final/index.html`。首次直接迁移未优于源域均值基线。详见[实验协议与复跑说明](docs/transfer.md)。图表、个体信息和参数只保留本地。
