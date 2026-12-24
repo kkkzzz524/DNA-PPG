@@ -222,3 +222,7 @@ S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高
 ### 手环数据接入检查
 
 官方、5C 与第八阶段 Full（种子 242）冻结编码器已通过单通道手环 PPG 前向检查。输入为 125 Hz、1,250 点，输出为 512 维特征。血压外部验证还需要在源域拟合并冻结特征标准化器与回归器，按受试者隔离目标测试集。该检查未产生手环血压误差指标。
+
+### 跨设备血压验证
+
+设置 `$env:PYTHONPATH="src;."`，指定本地试配批次 `$batch` 和新目录 `$root="outputs/transfer_v1"`。运行 `.venv/Scripts/python -m scripts.transfer_split $batch $root`。检查标签和时间，排除短窗及全部重复波形组，锁定受试者独立划分、输入处理与评价方案。原始清单和样本仅保留本地。
