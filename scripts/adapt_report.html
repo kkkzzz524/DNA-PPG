@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手环 PPG 复核与跨设备回归适配</title>
+<style>$css</style>
+<main><header><small>DNA-PPG　 /　冻结编码器　 /　内部研究记录</small>
+<h1>手环回归重训能改善多少？</h1>
+<p>同一划分、同一官方编码器和同一中央 5 秒输入。测试组 ${people} 人、${n} 条记录。以下为按人等权 MAE。</p>
+<div class="grid"><div>收缩压 · 重训 Ridge<br><strong>$sbp</strong> mmHg<br>比直接迁移降低 $sbpdrop mmHg</div>
+<div>舒张压 · 重训 Ridge<br><strong>$dbp</strong> mmHg<br>比直接迁移降低 $dbpdrop mmHg</div></div></header>
+<section><nav><a href="#effects">配对比较</a><a href="#signal">波形和滤波</a><a href="#pair">标签配对</a><a href="#detail">误差分析</a><a href="#design">复核方法</a></nav></section>
+<section id="effects"><small>01　/　测试集</small><h2>直接迁移、偏置校正、训练均值与重训</h2>
+<p>重训相对直接迁移的两项误差差值区间都低于零。与手环训练集的常数均值相比，两项配对差值的区间都跨零。仅凭误差下降，还不能断言当前特征能可靠地追踪个人血压变化。</p>
+<img src="$paired" alt="按人等权误差与个体配对变化">
+<figcaption>图 1　上排为按人等权 MAE 和受试者重采样区间。下排每根柱代表一位测试受试者，负值表示重训后误差降低。</figcaption>
+<h3>配对差值（mmHg）</h3>$comparisons
+<p>每人先算片段 MAE，再对人等权平均。固定种子 42，按人配对有放回抽样 10,000 次，取 2.5% 和 97.5% 分位点。区间不含重训、重复选模或重新划分带来的不确定性，未作多重比较校正。</p>
+<aside>只加训练残差均值时，源域预测分别调整 $offsets mmHg。重训前后逐条平均偏差，收缩压 $sbpme，舒张压 $dbpme。偏置变化解释了部分改善。重新拟合还改变了系数、截距和预测波动，现有结果不能把改善全部归因于任一因素。</aside></section>
+
+<section id="signal"><small>02　/　方向和滤波</small><h2>质控方向与实际导出方向不同</h2>
+<p>对 ${all_people} 人、${all_n} 条合格记录逐窗回放。其中 ${inverted} 条在质控时取反。实验室脚本在保存 raw_ppg、f_ppg 和 fb_ppg 前将这些片段翻回原设备方向，试配 JSON 继续使用导出的 fb_ppg。该行为符合原程序。方向定义能否和源域统一需要另外验证。</p>
+$morphology
+<p>比较均在 50 Hz、5 秒下进行。“上升较陡”指最大正差分大于最大负差分的绝对值。偏度与斜率作为方向线索，不能单独确定传感器极性。频谱按 Hann 窗周期图计算。取反保留功率谱。</p>
+<img src="$direction" alt="方向、时差与仅在验证组完成的输入对照">
+<figcaption>图 2　上排为输入形态和时间差。下排为固定源域十折回归器在手环验证组的 MAE。仅在验证组比较方向与附加带通，测试组始终沿用首次输入。</figcaption>
+<h3>方向与滤波对照</h3>
+<p>只翻转输入后，验证收缩压 MAE 为 $sbpflip，舒张压为 $dbpflip mmHg。这个对照没有更换血压标签或重新训练源域模型，支持方向差异影响迁移。附加带通对照在已经清洗的 10 秒窗上使用四阶 0.5–8 Hz 双向 Butterworth 后取中央 5 秒，不能等同于重建 AuroraBP 上游处理。</p>
+<p>原手环链路为 100 Hz、30 秒窗，减首点后四阶 0.25–10 Hz Butterworth 单向滤波，再经 ZhangFit 基线校正。回放分别从 raw_ppg 和已保存的 f_ppg 开始，按质控标记恢复方向。两阶段最大绝对差除以各自输出标准差后为 $err_band 和 $err_base。回放出现迭代上限提示，数值复现并不保证基线校正质量。已逐点核对导出标准化和模型切片。未从设备 BIN 重新解码，源域只有预处理片段，无法证明原始滤波器相同。</p></section>
+
+<section id="pair"><small>03　/　配对核查</small><h2>文件一致性与时刻含义</h2>
+<p>按工作簿摘要、工作表行号和表头布局复核时间及 SBP、DBP，核对首选候选、通道、窗口、JSON 及锁定波形摘要。按 UTC+8 和逐点时间戳重算片段中心，无超出 300 秒的记录。负时差 ${before} 条，正时差 ${after} 条，绝对时差中位数 ${median} 秒，60 秒内 ${near} 条。中央 5 秒实际覆盖记录时刻的窗口有 ${inside} 条。</p>
+$timed
+<p>上表为原测试组按时差分层的等权 MAE，单位 mmHg。各组测量组成不同，受试者可能重叠。不能据此重新选择配对阈值。记录时刻代表充气开始、结束还是结果入库尚未确认，设备间时钟偏差和袖带干扰也未排除。</p></section>
+
+<section id="detail"><small>04　/　误差与变化</small><h2>平均偏差收窄后，个人波动仍值得检查</h2>
+$details
+<p>除相关系数 r 外单位均为 mmHg。ME 为预测减参考，SD 为误差样本标准差，二者与 RMSE、r、逐条 MAE 均按记录计算。个人均值 MAE 先按人平均预测与参考。去均值 MAE 分别减去各人的平均预测与参考后，再算按人等权误差，只用于事后诊断，不用于校准或模型选择。</p>
+<img src="$agreement" alt="直接迁移和手环重训的散点图及重训后的一致性图">
+<figcaption>图 3　上排虚线表示理想一致。下排为重训后的平均偏差及其 ±1.96 SD 界限，有重复测量，仅作描述。</figcaption>
+<p>减去每人均值后，参考 / 重训预测的逐条标准差分别为收缩压 $sbpsd、舒张压 $dbpsd mmHg。重训预测的个体内波动较小，向均值收缩有助于降低绝对误差，也可能掩盖高低变化。</p>
+<p>按参考值分层，收缩压 ≥140 mmHg 的记录共 $sbpband mmHg。舒张压 ≥90 mmHg 的记录共 $dbpband mmHg。分层样本较少且存在回归均值效应，不能作临床推断。</p></section>
+
+<section id="design"><small>05　/　实验边界</small><h2>锁定输入，再拟合回归器</h2>
+<p>沿用首次按人独立划分。保持原导出方向，10 秒合格窗中央 5 秒从 100 Hz 先降至 50 Hz，再转至 125 Hz，逐段标准化，左右各补 312、313 个零点。官方 DNA-PPG 全程冻结，输出 512 维。只用手环训练组（${pt} 人、${nt} 条）拟合标准化器与 Ridge，验证组（${pv} 人、${nv} 条）分别最小化按人等权 MAE，正则强度为 $alpha。未合并验证组重训。</p>
+$grid
+<p>直接迁移为 AuroraBP 原十折预测均值。重新推理并核对顺序、时差、标签和旧预测后使用归档值比较。手环均值为训练组逐条标签平均，偏置校正只叠加训练组平均残差。当前测试组已在首轮使用，属于同一测试组的后续比较。后续若据结果修改策略，需新的受试者独立确认。</p>
+<aside>下一步先核实测压事件时间和设备极性，在开发组锁定方向与配对规则。评估新的方案时应同时保留训练均值和个体内变化对照。</aside>
+<p><small>编码器 $sha　·　划分 $split　·　回归头 $model　·　仅限本地研究</small></p></section></main></html>
