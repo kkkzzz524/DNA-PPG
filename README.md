@@ -226,3 +226,5 @@ S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高
 ### 跨设备血压验证
 
 设置 `$env:PYTHONPATH="src;."`，指定本地试配批次 `$batch` 和新目录 `$root="outputs/transfer_v1"`。运行 `.venv/Scripts/python -m scripts.transfer_split $batch $root`。检查标签和时间，排除短窗及全部重复波形组，锁定受试者独立划分、输入处理与评价方案。原始清单和样本仅保留本地。
+
+将 `$src` 指向含 fold_assignments.csv 的 AuroraBP 目录。运行 `.venv/Scripts/python -m scripts.transfer_source $src $root`，复核十折受试者清单，冻结官方编码器，逐折在训练集拟合 StandardScaler 和 Ridge，在验证集按受试者等权 MAE 选参，逐人仅计一次折外结果。每折系数、标准化参数和测试预测写入本地 source 目录。
