@@ -232,3 +232,7 @@ S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高
 运行 `.venv/Scripts/python -m scripts.transfer_eval $root`。校验切分、源码与模型摘要后，仅在手环测试组执行十折等权预测。比较训练均值基线，按人配对重采样 10,000 次。输出个人等权、个人平均血压误差及逐条统计，含时差和完整窗口对照。
 
 运行 `.venv/Scripts/python -m scripts.transfer_report $root --folder final`，用浏览器查看本地 `final/index.html`。首次直接迁移未优于源域均值基线。详见[实验协议与复跑说明](docs/transfer.md)。图表、个体信息和参数只保留本地。
+
+### 手环回归适配
+
+`scripts.adapt_morph` 比较源域与手环训练集的波形偏度、斜率和谱能量。`scripts.adapt_audit` 校验工作簿行号、标签、首选窗口、方向标记、带通、基线校正和锁定输入。智能反转用于质控，导出时恢复设备方向。所有实测明细仅保留在本地。
