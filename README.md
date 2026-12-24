@@ -216,3 +216,5 @@ S4 相比 S3 的 PPG-BP 收缩压 MAE 降低 1.64 mmHg，DaLiA 心率 MAE 升高
 [9A 真实标签回放](docs/stage9.md) 复用 5B 和 5C 首轮批次，新增全行稳定归一化和独立的训练集尺度回退。两队列全零行均降至 0。原 official 路线不变，尚未验证对下游指标的作用。
 
 [9B 论文路径与轻量验证](docs/stage9.md) 使用 5C 数据，每批 128 人、每人两段。在仓库根目录设置 `$env:PYTHONPATH="src;."` 后运行 `.venv/Scripts/python -m scripts.stage9_paper`，默认仅验证三个独立调度位置，附加 `--fallback` 比较训练集尺度回退。未执行正式长训。
+
+2026-12-24 用合成输入对论文配置另做短测，RTX 4070 SUPER 每批 256 段的中位耗时为 86.06 ms。全量排期假设见[项目记录](PROJECT_CONTEXT.md)，不计入复现结果。
